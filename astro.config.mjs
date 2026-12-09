@@ -9,7 +9,7 @@ const apiSidebar = fs.existsSync(sidebarFile)
   : { label: "API Reference", items: [{ label: "Run `npm run docs:gen` first", link: "/" }] };
 
 export default defineConfig({
-  site: "https://docs-telegramsjs.vercel.app",
+  site: "https://telegramsjs.com",
   integrations: [
     starlight({
       title: "Telegramsjs",

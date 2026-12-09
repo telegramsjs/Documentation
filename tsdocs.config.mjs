@@ -2,7 +2,7 @@
 /** Configuration for the tsdocs CLI (cli/index.mjs). */
 export default {
   // Typings folder(s): the first one that exists is used.
-  input: ["../telegramsjs/typings", "./typings", "node_modules/telegramsjs/typings"],
+  input: ["../TelegramsJS-4/typings", "../telegramsjs/typings", "./typings", "node_modules/telegramsjs/typings"],
   // Generated pages (keep it inside src/content/docs).
   outDir: "src/content/docs/api",
   basePath: "api",

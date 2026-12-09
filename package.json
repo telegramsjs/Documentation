@@ -16,10 +16,12 @@
     "build": "node cli/index.mjs build",
     "preview": "node cli/index.mjs preview",
     "astro": "astro",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "cf:dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
   },
   "engines": {
-    "node": ">=20.3"
+    "node": ">=22.23.4"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.43.2",
@@ -32,6 +34,8 @@
   },
   "devDependencies": {
     "prettier": "^3.10.2",
-    "prettier-plugin-astro": "^1.1.2"
+    "prettier-plugin-astro": "^1.1.2",
+    "telegramsjs": "^4.15.0",
+    "wrangler": "^4.172.1"
   }
 }

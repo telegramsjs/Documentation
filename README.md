@@ -160,11 +160,14 @@ export default {
 
 ## Деплой
 
-`.github/workflows/deploy.yml` — GitHub Actions: клонирует `Telegramsjs/telegramsjs` (только `typings/`), считает покрытие, собирает и выкладывает на GitHub Pages.
-Запускается при push, вручную, раз в сутки и по `repository_dispatch: typings-updated` (можно дёргать из репозитория библиотеки после релиза).
+Сайт хостится на **Cloudflare Workers** (статические ассеты из `dist/`, конфиг — `wrangler.jsonc`).
 
-Для Pages вида `user.github.io/telegramsjs-docs` раскомментируйте `base` в `astro.config.mjs` и поставьте такой же `siteBase` в `tsdocs.config.mjs`.
-Для Vercel/Netlify: build command `npm run build`, output `dist`, а typings возьмутся из `node_modules/telegramsjs` (добавьте `telegramsjs` в devDependencies).
+`.github/workflows/deploy.yml` — GitHub Actions: клонирует `Telegramsjs/telegramsjs` (только `typings/`), считает покрытие, собирает и выкладывает через `wrangler deploy`.
+Запускается при push, вручную, раз в сутки и по `repository_dispatch: typings-updated` (можно дёргать из репозитория библиотеки после релиза).
+Нужны секреты репозитория: `CLOUDFLARE_API_TOKEN` (шаблон «Edit Cloudflare Workers») и `CLOUDFLARE_ACCOUNT_ID`.
+
+Локально: `npx wrangler login`, затем `npm run deploy` (сборка + деплой) или `npm run cf:dev` (проверка в локальном workerd).
+Через Git-интеграцию Cloudflare (Workers Builds): build command `npm run build`, deploy command `npx wrangler deploy`; typings возьмутся из `node_modules/telegramsjs` (последний релиз в npm).
 
 ## Структура
 

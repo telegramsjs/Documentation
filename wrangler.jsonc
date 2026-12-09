@@ -1,0 +1,13 @@
+// Cloudflare Workers (static assets): serves the Astro build from dist/.
+// Deploy: `npm run deploy` locally, or the GitHub Actions workflow.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "telegramsjs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Starlight builds dist/404.html — serve it with status 404 for unknown paths.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

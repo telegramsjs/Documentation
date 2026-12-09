@@ -1,4 +1,5 @@
-# Builds the docs from the latest telegramsjs typings and deploys to GitHub Pages.
+# Builds the docs from the latest telegramsjs typings and deploys to Cloudflare Workers.
+# Needs repo secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit), CLOUDFLARE_ACCOUNT_ID.
 # Runs on push, by hand, and every day (to pick up new typings).
 name: Deploy docs
 
@@ -13,15 +14,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: cloudflare-deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout docs
@@ -56,16 +55,10 @@ jobs:
         working-directory: telegramsjs-docs
         run: npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
         with:
-          path: telegramsjs-docs/dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: telegramsjs-docs
+          command: deploy
