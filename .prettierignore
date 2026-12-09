@@ -1,0 +1,7 @@
+dist
+.astro
+node_modules
+src/content/docs/api
+src/generated
+package-lock.json
+*.mdx

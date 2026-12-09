@@ -1,0 +1,88 @@
+---
+title: Telegramsjs
+description: A powerful, object-oriented Node.js library for the Telegram Bot API.
+template: splash
+hero:
+  tagline: The object-oriented Node.js library for the Telegram Bot API — every method, every update, fully typed.
+  image:
+    html: '<div class="tsd-hero-logo" title="Double-click me"><div class="tsd-hero-art"><img src="/logo.webp" alt="Telegramsjs logo" width="886" height="443" /></div></div>'
+  actions:
+    - text: Get started
+      link: /guides/getting-started/
+      icon: right-arrow
+    - text: Explore the API
+      link: /api/
+      variant: minimal
+      icon: open-book
+---
+
+import { Card, CardGrid, LinkCard, Tabs, TabItem } from "@astrojs/starlight/components";
+import HomeStats from "../../components/HomeStats.astro";
+
+<HomeStats />
+
+## Up and running in a minute
+
+<Tabs syncKey="pkg">
+  <TabItem label="npm" icon="seti:npm">
+    ```sh
+    npm install telegramsjs
+    ```
+  </TabItem>
+  <TabItem label="pnpm" icon="pnpm">
+    ```sh
+    pnpm add telegramsjs
+    ```
+  </TabItem>
+  <TabItem label="yarn" icon="seti:yarn">
+    ```sh
+    yarn add telegramsjs
+    ```
+  </TabItem>
+  <TabItem label="bun" icon="bun">
+    ```sh
+    bun add telegramsjs
+    ```
+  </TabItem>
+</Tabs>
+
+```ts title="bot.ts" {3,6-8}
+import { TelegramClient, InlineKeyboardBuilder } from "telegramsjs";
+
+const client = new TelegramClient(process.env.BOT_TOKEN!);
+
+client.on("message", async (msg) => {
+  if (msg.content === "/start") {
+    const kb = new InlineKeyboardBuilder().text("👋 Hello", "hello");
+    await msg.reply("Welcome!", { replyMarkup: kb });
+  }
+});
+
+client.login();
+```
+
+## Why Telegramsjs
+
+<CardGrid>
+  <Card title="Object-oriented" icon="puzzle">
+    Updates arrive as rich classes — `msg.reply()`, `msg.chat.send()`, `user.fetch()` — not raw JSON.
+  </Card>
+  <Card title="Fully typed" icon="seti:typescript">
+    Hand-written `.d.ts` for every class, event and Bot API object. This reference is generated from them.
+  </Card>
+  <Card title="Polling & webhooks" icon="rocket">
+    Long polling in one line, a webhook server when you deploy.
+  </Card>
+  <Card title="Collectors & builders" icon="setting">
+    Message and reaction collectors, keyboard and checklist builders, permission helpers.
+  </Card>
+</CardGrid>
+
+## Jump in
+
+<CardGrid>
+  <LinkCard title="TelegramClient" description="The entry point of every bot." href="/api/classes/telegram-client/" />
+  <LinkCard title="Message" description="Reply, edit, react, forward." href="/api/classes/message/" />
+  <LinkCard title="Events" description="Every event the client emits." href="/api/constants/events/" />
+  <LinkCard title="Bot API types" description="Raw Telegram objects (snake_case)." href="/api/telegram/bot/" />
+</CardGrid>

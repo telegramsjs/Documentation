@@ -1,0 +1,221 @@
+---
+import { stats, items, KINDS, kindName } from "../lib/data";
+import KindIcon from "./KindIcon.astro";
+import SearchField from "./SearchField.astro";
+import SectionBoard from "./SectionBoard.astro";
+import Stats from "./Stats.astro";
+import Empty from "./Empty.astro";
+
+const cells = [
+  { value: stats.total, label: "declarations" },
+  { value: stats.members, label: "members" },
+  ...KINDS.slice(0, 3).map((k) => ({ value: stats.kinds[k], label: kindName(k, true).toLowerCase() })),
+  ...(stats.version ? [{ value: `v${stats.version}`, label: stats.packageName ?? "" }] : []),
+];
+const origin = (g: string) => (g === "Library" ? "lib" : "tg");
+---
+
+<div class="explorer not-content" data-explorer>
+  <Stats cells={cells} animate />
+
+  <SearchField
+    placeholder={`Filter ${stats.total} declarations… (try “keyboard”, “Message”, “chat”)`}
+    label="Filter declarations"
+    count={items.length}
+  />
+
+  <div class="chips" role="group" aria-label="Filter">
+    <button class="tsd-pill" type="button" data-kind-filter="all" aria-pressed="true">
+      All
+    </button>
+    {KINDS.map((k) => (
+      <button class="tsd-pill" type="button" data-kind-filter={k} aria-pressed="false">
+        <KindIcon kind={k} size="sm" />
+        {kindName(k, true)} <small>{stats.kinds[k]}</small>
+      </button>
+    ))}
+    <span class="sep"></span>
+    <button class="tsd-pill" type="button" data-origin="lib" aria-pressed="false">
+      📦 Library
+    </button>
+    <button class="tsd-pill" type="button" data-origin="tg" aria-pressed="false">
+      ✈️ Bot API types
+    </button>
+  </div>
+
+  <ul class="list" data-list>
+    {items.map((i) => (
+      <li data-o={origin(i.g)}>
+        <a href={i.h} data-kind={i.k}>
+          <span>
+            <b>
+              {i.n}
+              {i.dep && <em class="tsd-flag dep">deprecated</em>}
+              {i.int && <em class="tsd-flag">internal</em>}
+            </b>
+            <small>{i.d || `${kindName(i.k)} · ${i.g}`}</small>
+          </span>
+          {i.m > 0 && <i>{i.m}</i>}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <Empty>Nothing matches. The parrot looked everywhere.</Empty>
+
+  <SectionBoard />
+  <p class="note">{stats.labels.generatedFrom}</p>
+</div>
+
+<script>
+  import { words, liveFilter, pressGroup } from "../lib/filter";
+
+  document.querySelectorAll<HTMLElement>("[data-explorer]").forEach((root) => {
+    const q = root.querySelector<HTMLInputElement>("[data-q]")!;
+    const ul = root.querySelector<HTMLElement>("[data-list]")!;
+    const out = root.querySelector<HTMLElement>("[data-n]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const rows = [...ul.children].map((li) => {
+      const a = li.querySelector("a")!;
+      return {
+        li: li as HTMLLIElement,
+        kind: a.dataset.kind!,
+        origin: (li as HTMLElement).dataset.o!,
+        name: a.querySelector("b")!.firstChild!.textContent!.trim().toLowerCase(),
+        text: a.textContent!.toLowerCase(),
+      };
+    });
+    let kind = "all";
+    let origin = "";
+
+    const rank = (name: string, t: string) => (name === t ? 0 : name.startsWith(t) ? 1 : name.includes(t) ? 2 : 3);
+
+    const apply = () => {
+      const terms = words(q.value);
+      let shown = 0;
+      for (const r of rows) {
+        r.li.hidden = !((kind === "all" || r.kind === kind) && (!origin || r.origin === origin) && terms.every((t) => r.text.includes(t)));
+        if (!r.li.hidden) shown++;
+      }
+      if (terms.length)
+        [...rows]
+          .sort((a, b) => rank(a.name, terms[0]) - rank(b.name, terms[0]) || a.name.localeCompare(b.name))
+          .forEach((r) => ul.appendChild(r.li));
+      out.textContent = String(shown);
+      empty.hidden = shown > 0;
+      const url = new URL(location.href);
+      q.value ? url.searchParams.set("q", q.value) : url.searchParams.delete("q");
+      history.replaceState(null, "", url);
+    };
+
+    liveFilter(q, apply);
+    pressGroup(root, "data-kind-filter", (v) => (kind = v), apply);
+    pressGroup(root, "data-origin", (v) => (origin = origin === v ? "" : v), apply);
+    q.addEventListener(
+      "keydown",
+      (e) =>
+        e.key === "Enter" &&
+        rows
+          .find((r) => !r.li.hidden)
+          ?.li.querySelector("a")
+          ?.click(),
+    );
+    const initial = new URLSearchParams(location.search).get("q");
+    if (initial) ((q.value = initial), apply());
+  });
+</script>
+
+<style>
+  .explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .chips small {
+    opacity: 0.7;
+  }
+  .sep {
+    width: 1px;
+    height: 1.2rem;
+    background: var(--sl-color-gray-5);
+  }
+  .list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 0.5rem;
+    max-height: 34rem;
+    overflow-y: auto;
+    margin: 0.25rem -0.25rem 0;
+    padding: 0.25rem;
+  }
+  .list li {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 3.6rem;
+  }
+  .list li[hidden] {
+    display: none;
+  }
+  .list a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    height: 100%;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--sl-color-gray-6);
+    background: var(--tsd-surface);
+    color: var(--sl-color-white);
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+  }
+  .list a:hover {
+    border-color: color-mix(in srgb, var(--sl-color-accent) 70%, transparent);
+    background: color-mix(in srgb, var(--sl-color-accent) 6%, var(--tsd-surface));
+  }
+  .list a:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+  }
+  .list a > span {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+  .list b,
+  .list small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .list b {
+    font: 600 var(--sl-text-sm) var(--sl-font-mono);
+  }
+  .list small {
+    font-size: 0.72rem;
+    color: var(--sl-color-gray-3);
+  }
+  .list i {
+    flex: none;
+    min-width: 1.6rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-6);
+    font: normal 0.66rem var(--sl-font);
+    text-align: center;
+    color: var(--sl-color-gray-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .note {
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+</style>

@@ -1,0 +1,274 @@
+.tsd-sb {
+  --sb-r: 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-size: var(--sl-text-sm);
+}
+
+.tsd-sb-season {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.9rem;
+  border: 0;
+  cursor: pointer;
+  text-align: start;
+  color: var(--sl-color-white);
+  background:
+    linear-gradient(var(--sl-color-bg-nav), var(--sl-color-bg-nav)) padding-box,
+    var(--tsd-gradient) border-box;
+  border: 1.5px solid transparent;
+  overflow: hidden;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.tsd-sb-season::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tsd-gradient);
+  opacity: 0.12;
+  pointer-events: none;
+}
+.tsd-sb-season:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -14px var(--tsd-c1);
+}
+.tsd-sb-season-emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+  animation: tsd-wobble 3.2s ease-in-out infinite;
+}
+.tsd-sb-season-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.tsd-sb-season-text strong {
+  font-size: var(--sl-text-sm);
+}
+.tsd-sb-season-text small {
+  font-size: 0.7rem;
+  color: var(--sl-color-gray-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tsd-sb-season-spark {
+  position: absolute;
+  top: -40%;
+  left: 0;
+  width: 30%;
+  height: 180%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.25), transparent);
+  transform: translateX(-120%) rotate(20deg);
+  animation: tsd-shine 5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes tsd-shine {
+  0%,
+  60% {
+    transform: translateX(-120%) rotate(20deg);
+  }
+  100% {
+    transform: translateX(450%) rotate(20deg);
+  }
+}
+
+.tsd-sb-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tsd-sb-nav [hidden] {
+  display: none !important;
+}
+.tsd-sb-section + .tsd-sb-section {
+  margin-top: 1.1rem;
+}
+.tsd-sb-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.4rem;
+  padding-inline: 0.5rem;
+  font-size: 0.7rem !important;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3) !important;
+}
+.tsd-sb-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--sl-color-gray-5), transparent);
+}
+.tsd-sb-nav i {
+  width: 1.55rem;
+  flex: none;
+  font-style: normal;
+  text-align: center;
+  line-height: 1;
+}
+.tsd-sb-nav a,
+.tsd-sb-group > summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.38rem 0.5rem;
+  border-radius: 0.6rem;
+  color: var(--sl-color-gray-2);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.15s;
+}
+.tsd-sb-nav a:hover,
+.tsd-sb-group > summary:hover {
+  background: color-mix(in srgb, var(--sl-color-accent) 11%, transparent);
+  color: var(--sl-color-white);
+}
+.tsd-sb-nav a:hover {
+  transform: translateX(2px);
+}
+.tsd-sb-nav a > span,
+.tsd-sb-group > summary > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tsd-sb-items a > span {
+  font-family: var(--sl-font-mono);
+  font-size: 0.8rem;
+}
+.tsd-sb-nav mark {
+  background: color-mix(in srgb, var(--tsd-c3) 45%, transparent);
+  color: inherit;
+  border-radius: 0.2rem;
+}
+.tsd-sb-items a[data-kind]::before,
+.tsd-sb-items a[data-overview]::before,
+.tsd-sb-group.sub > summary[data-kind]::before {
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.58rem;
+  border-radius: 0.3rem;
+}
+.tsd-sb-items a[data-overview]::before {
+  content: "🗺️";
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+}
+.tsd-sb-nav a[aria-current="page"] {
+  background: var(--tsd-fill);
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  box-shadow: 0 8px 20px -10px var(--tsd-c1);
+  transform: none;
+}
+.tsd-sb-nav a[aria-current="page"]::after {
+  content: var(--tsd-emoji);
+  font-size: 0.85rem;
+  animation: tsd-wobble 2.4s ease-in-out infinite;
+}
+.tsd-sb-nav a[aria-current="page"][data-kind]::before {
+  background: rgb(255 255 255 / 0.25);
+}
+.tsd-sb-group > summary {
+  list-style: none;
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+.tsd-sb-group > summary::-webkit-details-marker {
+  display: none;
+}
+.tsd-sb-group > summary::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-inline: 0.2rem 0.3rem;
+  border: solid var(--sl-color-gray-3);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.tsd-sb-group[open] > summary::after {
+  transform: rotate(45deg);
+}
+.tsd-sb-group.sub > summary {
+  font-weight: 500;
+  color: var(--sl-color-gray-2);
+}
+.tsd-sb-group.sub > summary > i {
+  width: 1.1rem;
+  font-size: 0.75rem;
+}
+.tsd-sb-group > summary > b {
+  font: 600 0.66rem/1 var(--sl-font);
+  font-variant-numeric: tabular-nums;
+  padding: 0.22rem 0.45rem;
+  border-radius: 999px;
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-gray-2);
+}
+.tsd-sb-group[open] > summary > b {
+  background: color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+  color: var(--sl-color-white);
+}
+.tsd-sb-items {
+  margin: 0.15rem 0 0.35rem 0.95rem !important;
+  padding: 3px 0 0 0.55rem !important;
+  border-inline-start: 1px solid var(--sl-color-gray-5);
+}
+.tsd-sb-group[open] > .tsd-sb-items {
+  animation: tsd-sb-open 0.2s ease-out;
+}
+@keyframes tsd-sb-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.tsd-sb.is-filtering .tsd-sb-items {
+  animation: none;
+}
+.tsd-sb-nav em {
+  font-style: normal;
+  font-size: 0.6rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  border: 1px dashed var(--sl-color-gray-4);
+  color: var(--sl-color-gray-3);
+}
+.tsd-sb-nav em.caution {
+  border-color: #ff8a65;
+  color: #ff8a65;
+}
+:root[data-fx="off"] .tsd-sb-season-spark,
+:root[data-fx="off"] .tsd-sb-season-emoji,
+:root[data-fx="off"] .tsd-sb-nav a[aria-current="page"]::after {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsd-sb-season-spark,
+  .tsd-sb-season-emoji {
+    animation: none;
+  }
+}

@@ -1,0 +1,253 @@
+---
+import { MODES } from "../seasons/modes";
+
+const id = `tsd-season-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class="tsd-season">
+  <button class="tsd-season-btn" type="button" popovertarget={id} aria-label="Seasonal theme" title="Seasonal theme">
+    <span data-tsd-emoji>✨</span>
+  </button>
+  <div class="tsd-season-pop" id={id} popover>
+    <div class="tsd-season-head">
+      <span class="tsd-season-big" data-tsd-emoji>
+        ✨
+      </span>
+      <div>
+        <strong data-tsd-label>Season</strong>
+        <p data-tsd-greeting></p>
+      </div>
+    </div>
+
+    <label class="tsd-switch">
+      <input type="checkbox" data-tsd-fx-toggle />
+      <span class="tsd-switch-track" aria-hidden="true">
+        <span></span>
+      </span>
+      <span>Animated effects</span>
+    </label>
+
+    <div class="tsd-quality" role="group" aria-label="Animation quality">
+      <span>Quality</span>
+      <button class="tsd-pill" type="button" data-perf-choice="auto">
+        Auto
+      </button>
+      <button class="tsd-pill" type="button" data-perf-choice="lite">
+        Lite
+      </button>
+      <button class="tsd-pill" type="button" data-perf-choice="full">
+        Full
+      </button>
+    </div>
+
+    <button type="button" class="tsd-season-auto" data-mode-choice="auto">
+      <span>📅 Follow the calendar</span>
+      <small data-tsd-auto></small>
+    </button>
+
+    <div class="tsd-season-grid" role="group" aria-label="Preview a season">
+      {MODES.map((m) => (
+        <button type="button" data-mode-choice={m.id} title={m.label}>
+          <span class="e">{m.emoji}</span>
+          <span class="l">{m.short}</span>
+        </button>
+      ))}
+    </div>
+    <p class="tsd-season-foot">
+      Tip: add <code>?season=halloween</code> to any URL.
+    </p>
+  </div>
+</div>
+
+<style>
+  .tsd-season-btn {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg-nav);
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition:
+      transform 0.2s,
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .tsd-season-btn:hover {
+    transform: rotate(-12deg) scale(1.08);
+    border-color: var(--sl-color-accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sl-color-accent) 20%, transparent);
+  }
+  .tsd-season-pop {
+    position: fixed;
+    inset: auto;
+    top: calc(var(--sl-nav-height) + 0.5rem);
+    right: 1rem;
+    width: min(22rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 1rem;
+    border-radius: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-text);
+    box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.45);
+    font-size: var(--sl-text-sm);
+  }
+  .tsd-season-pop:popover-open {
+    animation: tsd-pop 0.18s ease-out;
+  }
+  @keyframes tsd-pop {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+  .tsd-season-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.9rem;
+  }
+  .tsd-season-head p {
+    margin: 0.1rem 0 0;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    line-height: 1.4;
+  }
+  .tsd-season-big {
+    font-size: 2rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.25));
+  }
+  .tsd-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    margin-bottom: 0.75rem;
+  }
+  .tsd-switch input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tsd-switch-track {
+    width: 2.2rem;
+    height: 1.25rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-5);
+    position: relative;
+    transition: background 0.2s;
+  }
+  .tsd-switch-track span {
+    position: absolute;
+    top: 0.15rem;
+    left: 0.15rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .tsd-switch input:checked + .tsd-switch-track {
+    background: var(--sl-color-accent);
+  }
+  .tsd-switch input:checked + .tsd-switch-track span {
+    transform: translateX(0.95rem);
+  }
+  .tsd-switch input:focus-visible + .tsd-switch-track {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+  button[data-mode-choice] {
+    cursor: pointer;
+    border: 1px solid var(--sl-color-gray-5);
+    background: transparent;
+    color: inherit;
+    border-radius: 0.6rem;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      transform 0.15s;
+  }
+  button[data-mode-choice]:hover {
+    border-color: var(--sl-color-accent);
+    transform: translateY(-1px);
+  }
+  button[data-mode-choice][aria-pressed="true"] {
+    border-color: var(--sl-color-accent);
+    background: color-mix(in srgb, var(--sl-color-accent) 18%, transparent);
+  }
+  .tsd-quality {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 0.75rem;
+    font-size: var(--sl-text-xs);
+  }
+  .tsd-quality span {
+    flex: 1;
+    color: var(--sl-color-gray-2);
+  }
+  .tsd-season-auto {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.7rem;
+    margin-bottom: 0.6rem;
+    font: inherit;
+  }
+  .tsd-season-auto small {
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-season-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+  }
+  .tsd-season-grid button:last-child:nth-child(4n + 1),
+  .tsd-season-grid button:nth-last-child(-n + 2):nth-child(4n + 1),
+  .tsd-season-grid button:last-child:nth-child(4n + 2) {
+    grid-column: span 2;
+  }
+  .tsd-season-grid button:last-child:nth-child(4n + 1) {
+    grid-column: span 4;
+  }
+  .tsd-season-grid button:last-child:nth-child(4n + 1),
+  .tsd-season-grid button:nth-last-child(-n + 2):nth-child(4n + 1),
+  .tsd-season-grid button:last-child:nth-child(4n + 2) {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .tsd-season-grid button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.45rem 0.2rem;
+    font: inherit;
+  }
+  .tsd-season-grid .e {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+  .tsd-season-grid .l {
+    font-size: 0.66rem;
+    color: var(--sl-color-gray-2);
+    text-align: center;
+    line-height: 1.15;
+  }
+  .tsd-season-foot {
+    margin: 0.75rem 0 0;
+    font-size: 0.7rem;
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-season-foot code {
+    font-size: 0.95em;
+  }
+</style>

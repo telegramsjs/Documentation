@@ -1,0 +1,17 @@
+---
+import Default from "@astrojs/starlight/components/ThemeSelect.astro";
+import SeasonMenu from "./SeasonMenu.astro";
+---
+
+<div class="tools">
+  <SeasonMenu />
+  <Default />
+</div>
+
+<style>
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+</style>

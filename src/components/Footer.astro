@@ -1,0 +1,45 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+---
+
+<Default />
+<div class="tsd-footer">
+  <span>
+    <span data-tsd-emoji>✨</span> <span data-tsd-label></span> mode
+  </span>
+  <span class="tsd-footer-countdown" data-tsd-countdown></span>
+  <span>
+    psst… try typing <kbd>/start</kbd>
+  </span>
+</div>
+
+<style>
+  .tsd-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--sl-color-gray-5);
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-footer-countdown {
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+  .tsd-footer-countdown:empty,
+  :global(html:not([data-mode="newyear"])) .tsd-footer-countdown {
+    display: none;
+  }
+  kbd {
+    font-family: var(--sl-font-mono);
+    padding: 0.05rem 0.35rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-bottom-width: 2px;
+  }
+</style>

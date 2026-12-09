@@ -1,0 +1,262 @@
+:root[data-mode="newyear"] header.header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 14px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 6px, #ff4d5e 0 3.5px, transparent 4.5px) 0 0 / 80px 14px repeat-x,
+    radial-gradient(circle at 30px 9px, #ffd24a 0 3.5px, transparent 4.5px) 0 0 / 80px 14px repeat-x,
+    radial-gradient(circle at 50px 6px, #2fbf71 0 3.5px, transparent 4.5px) 0 0 / 80px 14px repeat-x,
+    radial-gradient(circle at 70px 9px, #5ccfff 0 3.5px, transparent 4.5px) 0 0 / 80px 14px repeat-x;
+  filter: drop-shadow(0 0 4px rgb(255 220 120 / 0.8));
+  animation: tsd-twinkle 1.6s steps(2, jump-none) infinite;
+}
+@keyframes tsd-twinkle {
+  50% {
+    filter: drop-shadow(0 0 7px rgb(255 120 140 / 0.95)) hue-rotate(90deg);
+  }
+}
+:root[data-mode="halloween"] header.header::before {
+  content: "🕷️";
+  position: absolute;
+  right: 18%;
+  top: 100%;
+  font-size: 1.1rem;
+  padding-top: 2.6rem;
+  background: linear-gradient(var(--sl-color-gray-3), var(--sl-color-gray-3)) center top / 1px 2.7rem no-repeat;
+  animation: tsd-spider 4s ease-in-out infinite;
+  pointer-events: none;
+  transform-origin: top center;
+}
+@keyframes tsd-spider {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+.tsd-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 60;
+}
+:root[data-fx="off"] header.header::before,
+:root[data-fx="off"] .tsd-hero-logo,
+:root[data-fx="off"] header.header::after,
+:root[data-fx="off"] .hero h1 {
+  animation: none !important;
+}
+
+.tsd-toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: min(22rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+.tsd-toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.85rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--sl-color-bg-nav) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid var(--sl-color-gray-5);
+  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.5);
+  font-size: var(--sl-text-sm);
+  color: var(--sl-color-text);
+  animation: tsd-toast-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tsd-toast.out {
+  animation: tsd-toast-out 0.25s ease-in forwards;
+}
+@keyframes tsd-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+@keyframes tsd-toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+.tsd-toast-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.tsd-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  flex: 1;
+  line-height: 1.4;
+}
+.tsd-toast-body strong {
+  font-size: var(--sl-text-sm);
+}
+.tsd-toast-close {
+  border: 0;
+  background: none;
+  color: var(--sl-color-gray-3);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.15rem;
+}
+.tsd-toast-bot {
+  background: linear-gradient(135deg, #2b5278, #1f3b57);
+  color: #fff;
+  border-color: transparent;
+  border-bottom-right-radius: 0.25rem;
+}
+:root[data-theme="light"] .tsd-toast-bot {
+  background: linear-gradient(135deg, #effdde, #dcf8c6);
+  color: #0f1a0f;
+}
+.tsd-toast-bot strong {
+  color: #6ab2f2;
+}
+:root[data-theme="light"] .tsd-toast-bot strong {
+  color: #168acd;
+}
+.tsd-toast-bot .tsd-toast-close {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.tsd-egg {
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-start: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  animation: tsd-wobble 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.25));
+}
+.tsd-egg:hover {
+  animation-duration: 0.5s;
+}
+@keyframes tsd-wobble {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0);
+  }
+  78% {
+    transform: rotate(-14deg);
+  }
+  86% {
+    transform: rotate(12deg);
+  }
+  94% {
+    transform: rotate(-6deg);
+  }
+}
+
+.tsd-bug {
+  position: fixed;
+  left: 0;
+  z-index: 65;
+  will-change: transform;
+  font-size: 1.5rem;
+  border: 0;
+  background: none;
+  cursor: crosshair;
+  padding: 0;
+  animation: tsd-crawl var(--dur, 18s) linear forwards;
+}
+.tsd-bug.squashed {
+  animation-play-state: paused;
+  scale: 1.6;
+  transition: scale 0.2s;
+}
+@keyframes tsd-crawl {
+  from {
+    transform: translateX(-40px);
+  }
+  25% {
+    transform: translateX(25vw) translateY(-6px) rotate(4deg);
+  }
+  50% {
+    transform: translateX(50vw) rotate(-3deg);
+  }
+  to {
+    transform: translateX(calc(100vw + 40px));
+  }
+}
+
+.site-title.tsd-squawk::after {
+  content: "Kraa! 🦜";
+  position: absolute;
+  left: 2.6rem;
+  top: 100%;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.8rem 0.8rem 0.8rem 0.2rem;
+  background: var(--tsd-fill);
+  color: #fff;
+  font-size: var(--sl-text-xs);
+  white-space: nowrap;
+  animation: tsd-toast-in 0.3s;
+  -webkit-text-fill-color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+}
+.site-title.tsd-squawk .tsd-icon img {
+  animation: tsd-shake 0.5s 3;
+}
+@keyframes tsd-shake {
+  25% {
+    transform: rotate(-18deg);
+  }
+  75% {
+    transform: rotate(18deg);
+  }
+}
+
+:root.tsd-party .site-title img,
+:root.tsd-party .tsd-hero-logo img {
+  animation: tsd-rainbow 0.6s linear infinite;
+}
+:root.tsd-party .hero h1,
+:root.tsd-party .content-panel h1 {
+  animation: tsd-rainbow 1.2s linear infinite;
+}
+@keyframes tsd-rainbow {
+  to {
+    filter: hue-rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsd-hero-logo,
+  header.header::after,
+  .hero h1,
+  .tsd-egg {
+    animation: none !important;
+  }
+}
+
+@keyframes tsd-bob {
+  50% {
+    transform: translateY(-5px) rotate(-8deg);
+  }
+}

@@ -1,0 +1,141 @@
+---
+import MobileMenuFooter from "virtual:starlight/components/MobileMenuFooter";
+import SidebarPersister from "@astrojs/starlight/components/SidebarPersister.astro";
+import SidebarNode from "./SidebarNode.astro";
+import SearchField from "./SearchField.astro";
+import Empty from "./Empty.astro";
+
+const { sidebar } = Astro.locals.starlightRoute;
+const pages = (e: any): number =>
+  e.type === "link" ? +!("data-overview" in (e.attrs ?? {})) : e.entries.reduce((n: number, c: any) => n + pages(c), 0);
+const total = sidebar.reduce((n: number, e: any) => n + pages(e), 0);
+---
+
+<div class="tsd-sb" data-sb>
+  <button type="button" class="tsd-sb-season" data-sb-season>
+    <span class="tsd-sb-season-emoji" data-tsd-emoji>
+      ✨
+    </span>
+    <span class="tsd-sb-season-text">
+      <strong>
+        <span data-tsd-label>Season</span> mode
+      </strong>
+      <small data-tsd-hint></small>
+    </span>
+    <span class="tsd-sb-season-spark" aria-hidden="true"></span>
+  </button>
+
+  <SearchField placeholder={`Filter ${total} pages…`} label="Filter the sidebar" kbd="/" size="sm" />
+  <Empty>
+    Nothing here. Try <code>/help</code>?
+  </Empty>
+
+  <SidebarPersister>
+    <nav class="tsd-sb-nav" aria-label="Main">
+      {sidebar.map((entry: any) => (
+        <SidebarNode entry={entry} depth={entry.type === "link" ? 1 : 0} />
+      ))}
+    </nav>
+  </SidebarPersister>
+
+  <div class="md:sl-hidden">
+    <MobileMenuFooter />
+  </div>
+</div>
+
+<script>
+  const text = (a: Element) => a.querySelector<HTMLElement>(":scope > span")!;
+  const shown = (el: Element) => !el.closest("li")?.hidden;
+
+  function setup(sb: HTMLElement) {
+    const q = sb.querySelector<HTMLInputElement>("[data-q]")!;
+    const empty = sb.querySelector<HTMLElement>("[data-empty]")!;
+    const groups = [...sb.querySelectorAll<HTMLDetailsElement>("[data-sb-group]")].reverse();
+    const sections = [...sb.querySelectorAll<HTMLElement>("[data-sb-section]")];
+    const links = [...sb.querySelectorAll<HTMLAnchorElement>(".tsd-sb-nav a")];
+    const labels = new Map(links.map((a) => [a, text(a).textContent ?? ""]));
+    const lower = new Map(links.map((a) => [a, labels.get(a)!.toLowerCase()]));
+    const opened = new Map(groups.map((g) => [g, g.open]));
+
+    const highlight = (a: HTMLAnchorElement, term: string) => {
+      const el = text(a);
+      const label = labels.get(a)!;
+      const i = term ? lower.get(a)!.indexOf(term) : -1;
+      if (i < 0) return void (el.textContent = label);
+      el.replaceChildren(
+        label.slice(0, i),
+        Object.assign(document.createElement("mark"), { textContent: label.slice(i, i + term.length) }),
+        label.slice(i + term.length),
+      );
+    };
+
+    const apply = () => {
+      const term = q.value.trim().toLowerCase();
+      const active = !!term && !term.startsWith("/");
+      sb.classList.toggle("is-filtering", active);
+      let total = 0;
+      for (const a of links) {
+        const ok = !active || (lower.get(a)!.includes(term) && !("overview" in a.dataset));
+        (a.closest("li") ?? a).hidden = !ok;
+        highlight(a, active && ok ? term : "");
+        if (ok) total++;
+      }
+      for (const g of groups) {
+        const n = [...g.querySelectorAll("a:not([data-overview])")].filter(shown).length;
+        g.closest("li")!.hidden = active && !n;
+        g.open = active ? n > 0 : opened.get(g)!;
+        const c = g.querySelector<HTMLElement>(":scope > summary b")!;
+        c.textContent = active ? String(n) : c.dataset.total!;
+      }
+      for (const s of sections) s.hidden = active && ![...s.querySelectorAll(":scope > ul > li")].some((li) => !(li as HTMLElement).hidden);
+      empty.hidden = !active || total > 0;
+      if (/^(parrot|kraa|🦜)$/.test(term)) window.TSDFun?.run("/parrot");
+    };
+
+    let frame = 0;
+    q.addEventListener("input", () => {
+      const v = q.value.trim().toLowerCase();
+      if (window.TSDFun?.commands.includes(v)) {
+        window.TSDFun.run(v);
+        q.value = "";
+        q.blur();
+      }
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    });
+    q.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") ((q.value = ""), apply(), q.blur());
+      if (e.key !== "Enter") return;
+      apply();
+      links.find((a) => shown(a) && !a.hidden && !("overview" in a.dataset))?.click();
+    });
+
+    let pokes = 0;
+    sb.querySelector("[data-sb-season]")!.addEventListener("click", () => {
+      if (++pokes === 7) return void ((pokes = 0), window.TSDFun?.run("/party"));
+      const btn = [...document.querySelectorAll<HTMLButtonElement>(".tsd-season-btn")].find((b) => b.offsetParent);
+      btn ? btn.click() : window.TSDFun?.run("/season");
+    });
+
+    requestAnimationFrame(() => {
+      const cur = sb.querySelector<HTMLElement>('a[aria-current="page"]');
+      const pane = sb.closest<HTMLElement>(".sidebar-pane");
+      if (!cur || !pane) return;
+      const r = cur.getBoundingClientRect();
+      const p = pane.getBoundingClientRect();
+      if (r.top < p.top + 80 || r.bottom > p.bottom - 20) pane.scrollTop += r.top - p.top - p.height / 3;
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-sb]").forEach(setup);
+
+  addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    const input = [...document.querySelectorAll<HTMLInputElement>("[data-sb] [data-q]")].find((i) => i.offsetParent);
+    if (!input) return;
+    e.preventDefault();
+    input.focus();
+    input.value = "/";
+  });
+</script>

@@ -1,0 +1,71 @@
+# Builds the docs from the latest telegramsjs typings and deploys to GitHub Pages.
+# Runs on push, by hand, and every day (to pick up new typings).
+name: Deploy docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [typings-updated]
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout docs
+        uses: actions/checkout@v4
+        with:
+          path: telegramsjs-docs
+
+      - name: Checkout library (typings/)
+        uses: actions/checkout@v4
+        with:
+          repository: Telegramsjs/telegramsjs
+          path: telegramsjs
+          sparse-checkout: |
+            typings
+            package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: telegramsjs-docs/package-lock.json
+
+      - name: Install
+        working-directory: telegramsjs-docs
+        run: npm ci
+
+      - name: Coverage report
+        working-directory: telegramsjs-docs
+        run: npm run docs:coverage -- --limit 0
+
+      - name: Build (tsdocs → astro build)
+        working-directory: telegramsjs-docs
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: telegramsjs-docs/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

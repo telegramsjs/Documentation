@@ -1,0 +1,62 @@
+// @ts-check
+import fs from "node:fs";
+import { defineConfig } from "astro/config";
+import starlight from "@astrojs/starlight";
+
+const sidebarFile = new URL("./src/generated/sidebar.json", import.meta.url);
+const apiSidebar = fs.existsSync(sidebarFile)
+  ? JSON.parse(fs.readFileSync(sidebarFile, "utf8"))
+  : { label: "API Reference", items: [{ label: "Run `npm run docs:gen` first", link: "/" }] };
+
+export default defineConfig({
+  site: "https://docs-telegramsjs.vercel.app",
+  integrations: [
+    starlight({
+      title: "Telegramsjs",
+      description: "A powerful library for interacting with the Telegram Bot API",
+      logo: { src: "./src/assets/mark.webp", alt: "Telegramsjs" },
+      favicon: "/favicon.png",
+      social: [
+        { icon: "github", label: "GitHub", href: "https://github.com/Telegramsjs/telegramsjs" },
+        { icon: "telegram", label: "Telegram", href: "https://t.me/sempaika_telegramsjs" },
+        { icon: "discord", label: "Discord", href: "https://discord.gg/j8G7jhHMbs" },
+      ],
+      customCss: [
+        "@fontsource-variable/inter",
+        "@fontsource-variable/jetbrains-mono",
+        "./src/styles/theme.css",
+        "./src/styles/api.css",
+        "./src/styles/sidebar.css",
+        "./src/styles/effects.css",
+        "./src/styles/search.css",
+      ],
+      components: {
+        Head: "./src/components/Head.astro",
+        ThemeSelect: "./src/components/ThemeSelect.astro",
+        Footer: "./src/components/Footer.astro",
+        Sidebar: "./src/components/Sidebar.astro",
+        SiteTitle: "./src/components/SiteTitle.astro",
+      },
+      expressiveCode: {
+        styleOverrides: {
+          borderRadius: "0.75rem",
+          codeFontFamily: "'JetBrains Mono Variable', ui-monospace, monospace",
+          uiFontFamily: "'Inter Variable', system-ui, sans-serif",
+        },
+      },
+      lastUpdated: false,
+      pagination: true,
+      sidebar: [
+        {
+          label: "Guide",
+          items: [
+            { label: "Introduction", slug: "guides/introduction", attrs: { "data-emoji": "👋" } },
+            { label: "Getting started", slug: "guides/getting-started", attrs: { "data-emoji": "🚀" } },
+            { label: "Docs CLI", slug: "guides/cli", attrs: { "data-emoji": "⌨️" } },
+          ],
+        },
+        apiSidebar,
+      ],
+    }),
+  ],
+});

@@ -1,0 +1,591 @@
+---
+import { stats, items as all, kindName, KIND_BLURB } from "../lib/data";
+import KindIcon from "./KindIcon.astro";
+import SearchField from "./SearchField.astro";
+import Empty from "./Empty.astro";
+
+interface Props {
+  folder: string;
+}
+const { folder } = Astro.props;
+const items = all.filter((i) => i.f === folder);
+const section = stats.sections.find((s) => s.folder === folder) ?? {
+  label: folder,
+  count: items.length,
+  kinds: {} as Record<string, number>,
+  parent: undefined,
+};
+const kinds = Object.entries(section.kinds).sort((a, b) => b[1] - a[1]);
+const mainKind = kinds.length === 1 ? kinds[0][0] : null;
+const totalMembers = items.reduce((n, i) => n + (i.m ?? 0), 0);
+const documented = items.filter((i) => i.d).length;
+const biggest = [...items].sort((a, b) => (b.m ?? 0) - (a.m ?? 0))[0];
+
+const letterOf = (n: string) => (/[a-z]/i.test(n[0]) ? n[0].toUpperCase() : "#");
+const letters = [...new Set(items.map((i) => letterOf(i.n)))];
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+const tagline = mainKind
+  ? KIND_BLURB[mainKind]
+  : section.parent
+    ? `Raw ${section.parent} objects from ${section.label}.d.ts — exactly as Telegram defines them.`
+    : "";
+---
+
+<div class="tsd-cat not-content" data-cat>
+  <header class="tsd-cat-hero">
+    <div class="tsd-cat-icon">{mainKind ? <KindIcon kind={mainKind} /> : <span>✈️</span>}</div>
+    <div class="tsd-cat-copy">
+      {section.parent && <span class="tsd-cat-crumb">{section.parent}</span>}
+      <p class="tsd-cat-tagline">{tagline}</p>
+      <div class="tsd-cat-facts">
+        <span>
+          <b>{items.length}</b> {items.length === 1 ? "entry" : "entries"}
+        </span>
+        <span>
+          <b>{totalMembers}</b> members
+        </span>
+        <span>
+          <b>{items.length ? Math.round((documented / items.length) * 100) : 0}%</b> described
+        </span>
+        {biggest && biggest.m > 0 && (
+          <a href={biggest.h}>
+            largest: <b>{biggest.n}</b> ({biggest.m})
+          </a>
+        )}
+      </div>
+      {kinds.length > 1 && (
+        <div class="tsd-cat-mix" aria-label="Kinds in this section">
+          {kinds.map(([k, n]) => (
+            <span style={`flex:${n}`} class={`k-${k}`} title={`${n} ${kindName(k, true)}`} />
+          ))}
+        </div>
+      )}
+    </div>
+    <span class="tsd-cat-sticker" aria-hidden="true"></span>
+  </header>
+
+  <div class="tsd-cat-toolbar">
+    <SearchField placeholder={`Filter ${items.length} in ${section.label}…`} label="Filter" count={items.length} />
+    <div class="tsd-cat-seg" role="group" aria-label="Sort">
+      <button class="tsd-pill" type="button" data-sort="az" aria-pressed="true">
+        A→Z
+      </button>
+      <button class="tsd-pill" type="button" data-sort="size" aria-pressed="false">
+        Largest
+      </button>
+    </div>
+    <div class="tsd-cat-seg" role="group" aria-label="View">
+      <button class="tsd-pill" type="button" data-view="grid" aria-pressed="true" title="Cards">
+        ▦
+      </button>
+      <button class="tsd-pill" type="button" data-view="list" aria-pressed="false" title="Compact list">
+        ☰
+      </button>
+    </div>
+  </div>
+
+  {letters.length > 6 && (
+    <nav class="tsd-cat-az" aria-label="Jump to letter">
+      {ALPHABET.map((l) =>
+        letters.includes(l) ? (
+          <a href={`#letter-${l}`} data-letter={l}>
+            {l}
+          </a>
+        ) : (
+          <span>{l}</span>
+        ),
+      )}
+    </nav>
+  )}
+
+  <div class="tsd-cat-board" data-board data-view="grid">
+    {letters.map((l) => (
+      <section class="tsd-cat-letter" data-letter-group={l}>
+        <h2 id={`letter-${l}`} class="tsd-cat-letter-h">
+          <span>{l}</span>
+        </h2>
+        <ul>
+          {items
+            .filter((i) => letterOf(i.n) === l)
+            .map((i) => (
+              <li data-m={i.m}>
+                <a href={i.h} class="tsd-cat-card">
+                  <KindIcon kind={i.k} />
+                  <span class="tsd-cat-name">{i.n}</span>
+                  {i.dep && <em class="tsd-flag dep">deprecated</em>}
+                  {i.int && <em class="tsd-flag">internal</em>}
+                  {i.d && <span class="tsd-cat-desc">{i.d}</span>}
+                  <span class="tsd-cat-meta">
+                    {i.m > 0 && (
+                      <span class="tsd-cat-members">
+                        <span class="bar" style={`--w:${Math.min(100, (i.m / Math.max(1, biggest?.m ?? 1)) * 100)}%`} />
+                        {i.m} members
+                      </span>
+                    )}
+                    <span class="tsd-cat-go">→</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <Empty>
+    No match in <b>{section.label}</b>.{" "}
+    <a href="/api/" data-elsewhere>
+      Search the whole API →
+    </a>
+  </Empty>
+</div>
+
+<script>
+  import { words, liveFilter, pressGroup } from "../lib/filter";
+
+  const letterOf = (name: string) => (/[a-z]/i.test(name[0]) ? name[0].toUpperCase() : "#");
+
+  document.querySelectorAll<HTMLElement>("[data-cat]").forEach((root) => {
+    const q = root.querySelector<HTMLInputElement>("[data-q]")!;
+    const n = root.querySelector<HTMLElement>("[data-n]")!;
+    const board = root.querySelector<HTMLElement>("[data-board]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const elsewhere = root.querySelector<HTMLAnchorElement>("[data-elsewhere]")!;
+    const groups = new Map([...root.querySelectorAll<HTMLElement>("[data-letter-group]")].map((g) => [g.dataset.letterGroup!, g]));
+    const rows = [...board.querySelectorAll<HTMLLIElement>("li")].map((li) => {
+      const name = li.querySelector(".tsd-cat-name")!.textContent!;
+      return { li, name: name.toLowerCase(), letter: letterOf(name), size: Number(li.dataset.m), text: li.textContent!.toLowerCase() };
+    });
+    const flat = Object.assign(document.createElement("ul"), { className: "tsd-cat-flat" });
+    let sort = "az";
+
+    const apply = () => {
+      const terms = words(q.value);
+      let shown = 0;
+      for (const r of rows) {
+        r.li.hidden = !terms.every((t) => r.text.includes(t));
+        if (!r.li.hidden) shown++;
+      }
+      if (sort === "size") {
+        groups.forEach((g) => (g.hidden = true));
+        [...rows].sort((a, b) => b.size - a.size).forEach((r) => flat.appendChild(r.li));
+        board.appendChild(flat);
+      } else {
+        flat.remove();
+        [...rows].sort((a, b) => a.name.localeCompare(b.name)).forEach((r) => groups.get(r.letter)!.querySelector("ul")!.appendChild(r.li));
+        groups.forEach((g) => (g.hidden = ![...g.querySelectorAll("li")].some((li) => !li.hidden)));
+      }
+      root
+        .querySelectorAll<HTMLElement>("[data-letter]")
+        .forEach((a) => a.classList.toggle("off", sort !== "az" || !!groups.get(a.dataset.letter!)?.hidden));
+      n.textContent = String(shown);
+      empty.hidden = shown > 0;
+      elsewhere.href = `/api/?q=${encodeURIComponent(q.value)}`;
+    };
+
+    liveFilter(q, apply);
+    q.addEventListener(
+      "keydown",
+      (e) =>
+        e.key === "Enter" &&
+        rows
+          .find((r) => !r.li.hidden && r.li.offsetParent)
+          ?.li.querySelector("a")
+          ?.click(),
+    );
+    pressGroup(root, "data-sort", (v) => (sort = v), apply);
+    pressGroup(
+      root,
+      "data-view",
+      (v) => {
+        board.dataset.view = v;
+        try {
+          localStorage.setItem("tsd:cat-view", v);
+        } catch {}
+        return v;
+      },
+      () => {},
+    );
+    try {
+      const saved = localStorage.getItem("tsd:cat-view");
+      if (saved) root.querySelector<HTMLButtonElement>(`button[data-view="${saved}"]`)?.click();
+    } catch {}
+
+    if (document.documentElement.dataset.perf !== "high" || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let ev: PointerEvent | null = null;
+    let raf = 0;
+    let active: HTMLElement | null = null;
+    const paint = () => {
+      raf = 0;
+      if (!ev || !active) return;
+      const r = active.getBoundingClientRect();
+      const x = ev.clientX - r.left;
+      const y = ev.clientY - r.top;
+      active.style.setProperty("--rx", `${(y / r.height - 0.5) * -4}deg`);
+      active.style.setProperty("--ry", `${(x / r.width - 0.5) * 6}deg`);
+      active.style.setProperty("--mx", `${x}px`);
+      active.style.setProperty("--my", `${y}px`);
+    };
+    const reset = () => {
+      active?.classList.remove("tilt");
+      active?.removeAttribute("style");
+      active = null;
+    };
+    board.addEventListener("pointermove", (e) => {
+      const card = (e.target as HTMLElement).closest<HTMLElement>(".tsd-cat-card");
+      if (!card || board.dataset.view !== "grid") return reset();
+      if (card !== active) (reset(), (active = card), card.classList.add("tilt"));
+      ev = e;
+      raf ||= requestAnimationFrame(paint);
+    });
+    board.addEventListener("pointerleave", reset);
+  });
+</script>
+
+<style>
+  .tsd-cat {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .tsd-cat-hero {
+    position: relative;
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    padding: 1.4rem 1.5rem;
+    border-radius: 1.2rem;
+    overflow: hidden;
+    background:
+      radial-gradient(30rem 12rem at 100% 0%, color-mix(in srgb, var(--tsd-c2) 28%, transparent), transparent 70%),
+      radial-gradient(24rem 10rem at 0% 100%, color-mix(in srgb, var(--tsd-c1) 24%, transparent), transparent 70%), var(--tsd-surface);
+    border: 1px solid var(--sl-color-gray-5);
+  }
+  .tsd-cat-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 1.1rem;
+    background: var(--tsd-fill);
+    box-shadow: 0 14px 30px -14px var(--tsd-c1);
+    font-size: 2rem;
+  }
+  .tsd-cat-icon :global(.tsd-ki) {
+    width: 100%;
+    height: 100%;
+    font-size: 1.7rem;
+    border-radius: inherit;
+    background: transparent;
+  }
+  .tsd-cat-copy {
+    min-width: 0;
+    flex: 1;
+  }
+  .tsd-cat-crumb {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-cat-tagline {
+    margin: 0.1rem 0 0.5rem;
+    font-size: var(--sl-text-lg);
+    color: var(--sl-color-white);
+    line-height: 1.35;
+  }
+  .tsd-cat-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-2);
+    margin: 0;
+  }
+  .tsd-cat-facts b {
+    color: var(--sl-color-white);
+    font-variant-numeric: tabular-nums;
+  }
+  .tsd-cat-facts a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px dotted currentColor;
+  }
+  .tsd-cat-mix span {
+    background: var(--k);
+  }
+  .tsd-cat-mix {
+    display: flex;
+    height: 0.4rem;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 0.7rem;
+    gap: 2px;
+  }
+  .tsd-cat-sticker::before {
+    content: var(--tsd-emoji);
+    position: absolute;
+    right: 1rem;
+    bottom: -0.6rem;
+    font-size: 4.5rem;
+    opacity: 0.16;
+    transform: rotate(-14deg);
+    pointer-events: none;
+  }
+  .tsd-cat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+    position: sticky;
+    top: calc(var(--sl-nav-height) + 0.5rem);
+    z-index: 5;
+    padding: 0.4rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sl-color-bg) 80%, transparent);
+  }
+  .tsd-cat-toolbar :global(.field) {
+    flex: 1 1 16rem;
+  }
+  .tsd-cat-seg {
+    display: inline-flex;
+    padding: 0.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--tsd-surface);
+    margin: 0 !important;
+  }
+  .tsd-cat-az {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+  .tsd-cat-az > * {
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 0.45rem;
+    font: 600 0.75rem/1 var(--sl-font-mono);
+    margin: 0 !important;
+  }
+  .tsd-cat-az a {
+    color: var(--sl-color-white);
+    text-decoration: none;
+    background: var(--tsd-surface);
+    border: 1px solid var(--sl-color-gray-5);
+    transition: all 0.15s;
+  }
+  .tsd-cat-az a:hover {
+    background: var(--tsd-fill);
+    color: #fff;
+    border-color: transparent;
+    transform: translateY(-2px);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  }
+  .tsd-cat-az a.off {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .tsd-cat-az span {
+    color: var(--sl-color-gray-5);
+  }
+  .tsd-cat-letter {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
+  .tsd-cat-letter[hidden],
+  .tsd-cat-board li[hidden] {
+    display: none;
+  }
+  .tsd-cat-letter-h {
+    color: var(--sl-color-white);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.6rem 0 0.6rem !important;
+    font-size: 1rem !important;
+    scroll-margin-top: calc(var(--sl-nav-height) + 5rem);
+  }
+  .tsd-cat-letter-h span {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    background: var(--tsd-fill);
+    color: #fff;
+    font: 800 1rem/1 var(--sl-font-mono);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  }
+  .tsd-cat-letter-h::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--sl-color-gray-5), transparent);
+  }
+  .tsd-cat-board ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+    gap: 0.65rem;
+  }
+  .tsd-cat-board li {
+    margin: 0 !important;
+  }
+  .tsd-cat-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 0.35rem 0.6rem;
+    height: 100%;
+    padding: 0.85rem 0.9rem;
+    border-radius: 0.95rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--tsd-surface);
+    color: var(--sl-color-white);
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+      transform 0.25s ease-out,
+      border-color 0.15s,
+      box-shadow 0.2s;
+  }
+  .tsd-cat-card.tilt {
+    transform: perspective(700px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0));
+  }
+  .tsd-cat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      14rem circle at var(--mx, -100px) var(--my, -100px),
+      color-mix(in srgb, var(--tsd-c1) 16%, transparent),
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+  .tsd-cat-card::after {
+    content: var(--tsd-emoji);
+    position: absolute;
+    right: 0.6rem;
+    top: 0.5rem;
+    font-size: 1rem;
+    opacity: 0;
+    transform: scale(0.4) rotate(-30deg);
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .tsd-cat-card:hover {
+    border-color: var(--sl-color-accent);
+    box-shadow: 0 16px 34px -22px var(--sl-color-accent);
+  }
+  .tsd-cat-card:hover::after {
+    opacity: 1;
+    transform: none;
+  }
+  .tsd-cat-name {
+    align-self: center;
+    font-family: var(--sl-font-mono);
+    font-weight: 700;
+    font-size: var(--sl-text-sm);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 1.2rem;
+  }
+  .tsd-cat-desc {
+    grid-column: 1 / -1;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--sl-color-gray-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tsd-cat-meta {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-cat-members {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .tsd-cat-members .bar {
+    width: 3rem;
+    height: 0.28rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-6);
+    position: relative;
+    overflow: hidden;
+  }
+  .tsd-cat-members .bar::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    background: var(--tsd-gradient);
+    border-radius: inherit;
+  }
+  .tsd-cat-go {
+    margin-left: auto;
+    font-size: 0.9rem;
+    transition: transform 0.2s;
+  }
+  .tsd-cat-card:hover .tsd-cat-go {
+    transform: translateX(3px);
+    color: var(--sl-color-accent);
+  }
+  [data-view="list"] ul {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  [data-view="list"] .tsd-cat-card {
+    grid-template-columns: auto minmax(9rem, 16rem) 1fr auto;
+    grid-template-rows: auto;
+    align-items: center;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.6rem;
+    transform: none;
+  }
+  [data-view="list"] .tsd-cat-desc {
+    grid-column: auto;
+    -webkit-line-clamp: 1;
+  }
+  [data-view="list"] .tsd-cat-meta {
+    grid-column: auto;
+  }
+  [data-view="list"] .tsd-flag {
+    display: none;
+  }
+  [data-view="list"] .tsd-cat-card::after {
+    display: none;
+  }
+  @media (max-width: 40rem) {
+    .tsd-cat-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .tsd-cat-toolbar {
+      border-radius: 1rem;
+    }
+    [data-view="list"] .tsd-cat-card {
+      grid-template-columns: auto 1fr auto;
+    }
+    [data-view="list"] .tsd-cat-desc {
+      display: none;
+    }
+  }
+</style>

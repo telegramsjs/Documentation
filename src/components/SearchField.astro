@@ -1,0 +1,97 @@
+---
+interface Props {
+  placeholder: string;
+  label: string;
+  count?: number;
+  kbd?: string;
+  size?: "sm" | "md";
+}
+const { placeholder, label, count, kbd, size = "md" } = Astro.props;
+---
+
+<label class:list={["field", size]}>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"
+      fill="currentColor"
+    ></path>
+  </svg>
+  <input type="search" data-q placeholder={placeholder} aria-label={label} autocomplete="off" spellcheck="false" />
+  {count !== undefined && (
+    <span class="badge" data-n>
+      {count}
+    </span>
+  )}
+  {kbd && <kbd>{kbd}</kbd>}
+</label>
+
+<style>
+  .field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  svg {
+    position: absolute;
+    left: 0.9rem;
+    width: 1rem;
+    color: var(--sl-color-gray-3);
+    pointer-events: none;
+  }
+  input {
+    width: 100%;
+    font: inherit;
+    padding: 0.7rem 3.2rem 0.7rem 2.5rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--tsd-surface);
+    color: var(--sl-color-white);
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
+  input:focus {
+    border-color: var(--sl-color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+  }
+  .badge,
+  kbd {
+    position: absolute;
+    right: 0.8rem;
+    font-size: 0.7rem;
+    pointer-events: none;
+  }
+  .badge {
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-gray-2);
+    font-variant-numeric: tabular-nums;
+  }
+  kbd {
+    font: 600 0.68rem/1 var(--sl-font-mono);
+    padding: 0.2rem 0.4rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sl-color-gray-5);
+    color: var(--sl-color-gray-3);
+  }
+  input:focus ~ kbd {
+    opacity: 0;
+  }
+  .sm svg {
+    left: 0.7rem;
+    width: 0.95rem;
+  }
+  .sm input {
+    font-size: var(--sl-text-sm);
+    padding: 0.5rem 2rem 0.5rem 2.1rem;
+  }
+  .sm kbd {
+    right: 0.6rem;
+  }
+</style>

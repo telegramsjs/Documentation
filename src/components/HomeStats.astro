@@ -1,0 +1,14 @@
+---
+import { stats } from "../lib/data";
+import Stats from "./Stats.astro";
+
+const cells = [
+  { value: stats.total, label: "declarations" },
+  { value: stats.kinds.class ?? 0, label: "classes" },
+  { value: (stats.kinds.interface ?? 0) + (stats.kinds.type ?? 0), label: "interfaces & types" },
+  { value: stats.members, label: "members" },
+  { value: `v${stats.version}`, label: `typings · ${stats.date}` },
+];
+---
+
+{stats.total > 0 && <Stats cells={cells} />}

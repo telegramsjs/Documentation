@@ -1,0 +1,74 @@
+---
+import SidebarRestorePoint from "@astrojs/starlight/components/SidebarRestorePoint.astro";
+
+interface Props {
+  entry: any;
+  depth: number;
+}
+const { entry, depth } = Astro.props;
+
+const ICONS: [RegExp, string][] = [
+  [/telegram/i, "✈️"],
+  [/guide/i, "📖"],
+  [/api/i, "🧩"],
+];
+const links = (e: any): any[] => (e.type === "link" ? [e] : e.entries.flatMap(links));
+const overview = (l: any) => "data-overview" in (l.attrs ?? {});
+const count = links(entry).filter((l) => !overview(l)).length;
+const kinds = new Set(
+  links(entry)
+    .map((l) => l.attrs?.["data-kind"])
+    .filter(Boolean),
+);
+const kind = entry.type === "group" && kinds.size === 1 ? [...kinds][0] : undefined;
+const open = links(entry).some((l) => l.isCurrent) || !entry.collapsed;
+const emoji =
+  entry.type === "link"
+    ? (entry.attrs?.["data-emoji"] ?? (overview(entry) ? "🗺️" : "📄"))
+    : (ICONS.find(([re]) => re.test(entry.label))?.[1] ?? "📄");
+const current = entry.isCurrent ? "page" : undefined;
+---
+
+{entry.type === "link" ? (
+  depth >= 2 || entry.attrs?.["data-kind"] ? (
+    <a href={entry.href} aria-current={current} data-kind={entry.attrs?.["data-kind"]} data-overview={overview(entry) ? "" : undefined}>
+      <span>{entry.label}</span>
+      {entry.badge && <em class={entry.badge.variant}>{entry.badge.text}</em>}
+    </a>
+  ) : (
+    <a class="tsd-sb-top" href={entry.href} aria-current={current}>
+      <i>{emoji}</i>
+      <span>{entry.label}</span>
+    </a>
+  )
+) : depth === 0 ? (
+  <section class="tsd-sb-section" data-sb-section>
+    <h2 class="tsd-sb-heading">
+      <i>{emoji}</i>
+      {entry.label}
+    </h2>
+    <ul>
+      {entry.entries.map((e: any) => (
+        <li>
+          <Astro.self entry={e} depth={1} />
+        </li>
+      ))}
+    </ul>
+  </section>
+) : (
+  <details class:list={["tsd-sb-group", { sub: depth >= 2 }]} open={open} data-sb-group>
+    <summary data-kind={kind}>
+      {!kind && <i>{emoji}</i>}
+      <span>{entry.label}</span>
+      <b data-total={count}>{count}</b>
+    </summary>
+    <SidebarRestorePoint />
+    <ul class="tsd-sb-items">
+      {entry.entries.map((e: any) => (
+        <li>
+          <Astro.self entry={e} depth={depth + 1} />
+        </li>
+      ))}
+    </ul>
+  </details>
+)}

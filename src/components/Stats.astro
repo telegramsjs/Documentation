@@ -1,0 +1,27 @@
+---
+interface Cell {
+  value: string | number;
+  label: string;
+}
+interface Props {
+  cells: Cell[];
+  animate?: boolean;
+}
+const { cells, animate = false } = Astro.props;
+---
+
+<div class="tsd-stats not-content" data-stats>
+  {cells.map((c, i) => (
+    <div class:list={["tsd-stat", { main: i === 0 }]}>
+      <b data-count={animate && typeof c.value === "number" ? c.value : undefined} class:list={{ mono: typeof c.value === "string" }}>
+        {c.value}
+      </b>
+      <span>{c.label}</span>
+    </div>
+  ))}
+</div>
+
+<script>
+  import { countUp } from "../lib/filter";
+  document.querySelectorAll("[data-stats]").forEach(countUp);
+</script>

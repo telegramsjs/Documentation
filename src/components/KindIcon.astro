@@ -1,0 +1,13 @@
+---
+import { KIND_ICON, kindName } from "../lib/data";
+
+interface Props {
+  kind: string;
+  size?: "sm" | "md" | "lg";
+}
+const { kind, size = "md" } = Astro.props;
+---
+
+<i class={`tsd-ki tsd-ki-${size} k-${kind}`} title={kindName(kind)}>
+  {KIND_ICON[kind] ?? "?"}
+</i>

@@ -1,0 +1,15 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro";
+import runtime from "../seasons/runtime.js?raw";
+import { runtimeModes } from "../seasons/modes";
+
+const source = `window.TSD_MODES=${JSON.stringify(runtimeModes())};${runtime};TSDSeason.apply();`;
+const boot = await import("rolldown/utils").then(({ minifySync }) => minifySync("boot.js", source).code).catch(() => source);
+---
+
+<Default />
+<link rel="stylesheet" href={`${import.meta.env.BASE_URL}seasons.css`} />
+<script is:inline set:html={boot}></script>
+<script>
+  import "../seasons/effects.ts";
+</script>
