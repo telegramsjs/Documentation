@@ -9,10 +9,10 @@ description: Install telegramsjs and run your first bot.
 npm install telegramsjs
 ```
 
-Requires Node.js 14 or newer. On Deno, install it from [JSR](https://jsr.io/@telegramsjs/telegramsjs):
+Requires Node.js 14 or newer. On Deno, install it from [JSR](https://jsr.io/@telegramts/telegramsjs):
 
 ```sh
-deno add jsr:@telegramsjs/telegramsjs
+deno add jsr:@telegramts/telegramsjs
 ```
 
 Get a bot token from [@BotFather](https://t.me/BotFather).
