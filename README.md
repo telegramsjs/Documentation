@@ -86,6 +86,12 @@ Unknown CLI flags are passed through to Astro: `npm run dev -- --port 4322 --hos
 
 Generated output (`src/content/docs/api/`, `src/generated/`) is in `.gitignore` — it is rebuilt on every `dev`/`build`.
 
+### Changelog page
+
+`/changelog/` is generated from the library's `CHANGELOG.md` (next to the `typings/` folder, or `changelog` in `tsdocs.config.mjs`).
+Versions become headings with their release date, sections get an emoji (✨ Features, 🐛 Bug Fixes, ⚠️ Breaking Changes…),
+and `**ClassName:**` prefixes link to the API pages. Without a changelog, a short page links to it on GitHub.
+
 ### Link previews
 
 Every page gets Open Graph / Twitter meta tags, so a link pasted into Discord, Telegram, Slack or X expands into a large card.

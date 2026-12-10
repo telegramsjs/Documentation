@@ -223,3 +223,16 @@ details.tsd-inherited[open] summary {
 .tsd-kind {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
 }
+
+/* Changelog page (generated from the library CHANGELOG.md) */
+.tsd-changelog-date {
+  margin-top: 0.25rem;
+  color: var(--sl-color-gray-3);
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-sm);
+}
+.tsd-changelog-date .tsd-badge {
+  margin-inline-start: 0.5rem;
+  color: var(--sl-color-accent-high);
+  background: color-mix(in srgb, var(--sl-color-accent) 18%, transparent);
+}

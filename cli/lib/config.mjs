@@ -18,6 +18,10 @@ const DEFAULTS = {
   externalLinks: {
     "@telegram.ts/types": (name) => `https://core.telegram.org/bots/api#${name.toLowerCase()}`,
   },
+  // Library changelog → /changelog/. By default CHANGELOG.md next to the typings folder is used.
+  changelog: [],
+  changelogPage: "changelog.md",
+  changelogUrl: "https://github.com/Telegramsjs/telegramsjs/blob/main/CHANGELOG.md",
   // Dependencies whose .d.ts files are rendered as local pages: `import("pkg").X` links there.
   packages: {
     "@telegram.ts/types": {

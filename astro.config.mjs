@@ -9,7 +9,7 @@ const apiSidebar = fs.existsSync(sidebarFile)
   : { label: "API Reference", items: [{ label: "Run `npm run docs:gen` first", link: "/" }] };
 
 export default defineConfig({
-  site: "https://telegramsjs.dev",
+  site: "https://telegramsjs.com",
   // Render pages in parallel: ~1100 link-preview images (src/pages/og) are generated at build time.
   build: { concurrency: 8 },
   integrations: [
@@ -55,6 +55,7 @@ export default defineConfig({
             { label: "Introduction", slug: "guides/introduction", attrs: { "data-emoji": "👋" } },
             { label: "Getting started", slug: "guides/getting-started", attrs: { "data-emoji": "🚀" } },
             { label: "Docs CLI", slug: "guides/cli", attrs: { "data-emoji": "⌨️" } },
+            { label: "Changelog", slug: "changelog", attrs: { "data-emoji": "📝" } },
           ],
         },
         apiSidebar,

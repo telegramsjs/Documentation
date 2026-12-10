@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { loadConfig, resolveInput, CONFIG_FILES } from "./lib/config.mjs";
 import { generate, coverage } from "./lib/generate.mjs";
+import { resolveChangelog } from "./lib/changelog.mjs";
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USER_CWD = process.cwd();
@@ -158,6 +159,8 @@ function runAstro(args, { quiet = false } = {}) {
 function startWatcher(config, { onRegenerated } = {}) {
   const inputDir = resolveInput(config);
   const watchTargets = [inputDir];
+  const changelogFile = resolveChangelog(config, inputDir);
+  if (changelogFile) watchTargets.push(changelogFile);
   if (config.configFile) watchTargets.push(config.configFile);
   let timer = null;
   let running = false;
@@ -297,13 +300,16 @@ async function main() {
     case "info": {
       const config = await getConfig(values);
       let input;
+      let changelog = null;
       try {
         input = resolveInput(config);
+        changelog = resolveChangelog(config, input);
       } catch (e) {
         input = c.red(e.message.split("\n")[0]);
       }
       console.log(`  docs project : ${PROJECT_ROOT}`);
       console.log(`  typings      : ${input}`);
+      console.log(`  changelog    : ${changelog ?? c.dim("(not found — placeholder page)")}`);
       console.log(`  pages        : ${path.resolve(PROJECT_ROOT, config.outDir)}`);
       console.log(`  site (build) : ${path.join(PROJECT_ROOT, "dist")}`);
       console.log(`  config       : ${config.configFile ?? c.dim("(defaults)")}`);

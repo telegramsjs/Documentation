@@ -28,7 +28,7 @@ jobs:
         with:
           path: telegramsjs-docs
 
-      - name: Checkout library (typings/)
+      - name: Checkout library (typings/, CHANGELOG.md)
         uses: actions/checkout@v4
         with:
           repository: Telegramsjs/telegramsjs
@@ -36,6 +36,7 @@ jobs:
           sparse-checkout: |
             typings
             package.json
+            CHANGELOG.md
 
       - uses: actions/setup-node@v4
         with:

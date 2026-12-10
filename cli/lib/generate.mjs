@@ -5,6 +5,7 @@ import { buildIndex } from "./model.mjs";
 import { renderPage, renderIndexes } from "./render.mjs";
 import { labelsFor } from "./i18n.mjs";
 import { resolveInput, resolvePackages } from "./config.mjs";
+import { resolveChangelog, renderChangelog, placeholderChangelog } from "./changelog.mjs";
 
 const MANIFEST = ".tsdocs-manifest.json";
 
@@ -101,6 +102,8 @@ export function generate(config, { clean = false, json = false } = {}) {
   };
   prune(outDir);
 
+  const changelog = writeChangelog(config, inputDir, index, contentRoot, pkg);
+
   writeIfChanged(manifestFile, JSON.stringify({ generator: "tsdocs", files: [...current].sort() }, null, 2) + "\n");
   writeIfChanged(path.join(dataDir, "stats.json"), JSON.stringify(stats, null, 2) + "\n");
   writeIfChanged(path.join(dataDir, "explorer.json"), JSON.stringify(explorer) + "\n");
@@ -121,9 +124,27 @@ export function generate(config, { clean = false, json = false } = {}) {
     written,
     removed,
     sidebarChanged,
+    changelog,
     ms: Math.round(performance.now() - t0),
     meta,
   };
+}
+
+/** src/content/docs/changelog.md from the library's CHANGELOG.md (a placeholder if there is none). */
+function writeChangelog(config, inputDir, index, contentRoot, pkg) {
+  if (config.changelogPage === false) return null;
+  const target = path.join(contentRoot, config.changelogPage ?? "changelog.md");
+  const source = resolveChangelog(config, inputDir);
+  const ctx = { file: "index.d.ts", typeParams: new Set() };
+  const link = (name) => {
+    const r = index.resolver.link(name, ctx);
+    return r && !r.external && r.consumed === name ? r.href : null;
+  };
+  const content = source
+    ? renderChangelog(fs.readFileSync(source, "utf8"), { link, packageName: pkg.name, githubUrl: config.changelogUrl })
+    : placeholderChangelog(config.changelogUrl);
+  writeIfChanged(target, content);
+  return source;
 }
 
 export function coverage(config) {
