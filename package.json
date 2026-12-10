@@ -35,7 +35,9 @@
   "devDependencies": {
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
-    "telegramsjs": "^4.15.0",
-    "wrangler": "^4.172.1"
+    "telegramsjs": "^4.16.0",
+    "wrangler": "^4.172.1",
+    "@telegram.ts/collection": "^2.1.0",
+    "@telegram.ts/formatters": "^3.0.0"
   }
 }

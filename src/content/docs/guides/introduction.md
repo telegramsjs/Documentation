@@ -28,5 +28,4 @@ The API reference is **generated automatically** from the library's `typings/` f
 
 - [`@telegram.ts/collection`](https://github.com/telegramsjs/collection) — collection utilities.
 - [`@telegram.ts/types`](https://github.com/telegramsjs/types) — TypeScript types for Telegram API objects.
-- [`@telegram.ts/emoji`](https://github.com/telegramsjs/emoji) — emoji utilities.
 - [`@telegram.ts/formatters`](https://github.com/telegramsjs/formatters) — text and message formatters.

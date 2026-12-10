@@ -15,7 +15,7 @@ const packagesSidebarFile = new URL("./src/generated/packages-sidebar.json", imp
 const packagesSidebar = fs.existsSync(packagesSidebarFile) ? [JSON.parse(fs.readFileSync(packagesSidebarFile, "utf8"))] : [];
 
 export default defineConfig({
-  site: "https://telegramsjs.com",
+  site: "https://telegramsjs.dev",
   // Render pages in parallel: ~1100 link-preview images (src/pages/og) are generated at build time.
   build: { concurrency: 8 },
   integrations: [
