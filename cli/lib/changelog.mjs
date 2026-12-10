@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { findExisting } from "./files.mjs";
 
 const SECTION_EMOJI = {
@@ -19,6 +21,30 @@ const plain = (s) => s.replace(/\*\*|__/g, "").trim();
 /** `configured` path(s), else CHANGELOG.md next to `dir` or inside it. */
 export function resolveChangelog(cwd, configured, dir) {
   return findExisting(cwd, [configured, dir && `${dir}/../CHANGELOG.md`, dir && `${dir}/CHANGELOG.md`].flat(), "file");
+}
+
+/** github.com/<owner>/<repo>/blob/<branch>/<file> → raw.githubusercontent.com/<owner>/<repo>/<branch>/<file> */
+const rawUrl = (url) =>
+  url?.replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\//, "https://raw.githubusercontent.com/$1/$2/") ?? null;
+
+/**
+ * When no CHANGELOG.md sits next to the typings (CI and Cloudflare builds install telegramsjs from npm,
+ * which does not ship it), download it from `changelogUrl` into node_modules/.cache/tsdocs/.
+ */
+export async function fetchChangelog(config, dir) {
+  if (config.changelogPage === false || resolveChangelog(config.cwd, config.changelog, dir)) return null;
+  const url = rawUrl(config.changelogUrl);
+  if (!url?.startsWith("https://raw.githubusercontent.com/")) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    const file = path.join(config.cwd, "node_modules", ".cache", "tsdocs", "CHANGELOG.md");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, await res.text());
+    return file;
+  } catch {
+    return null;
+  }
 }
 
 /**

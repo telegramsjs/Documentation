@@ -111,7 +111,8 @@ Order in the sidebar: Guide → Packages (`src/generated/packages-sidebar.json`)
 
 `/changelog/` is generated from the library's `CHANGELOG.md` (next to the `typings/` folder, or `changelog` in `tsdocs.config.mjs`).
 Versions become headings with their release date, sections get an emoji (✨ Features, 🐛 Bug Fixes, ⚠️ Breaking Changes…),
-and `**ClassName:**` prefixes link to the API pages. Without a changelog, a short page links to it on GitHub.
+and `**ClassName:**` prefixes link to the API pages. If there is no local file (the npm package does not ship it, so CI and
+Cloudflare builds have none), it is downloaded from `changelogUrl`; offline, a short page links to it on GitHub.
 
 Each package with a `CHANGELOG.md` next to its `src/` (or `dist/`) also gets `/packages/<folder>/changelog/`,
 linked from the package page and its sidebar group (override with `changelog` / `changelogUrl` in the package config).

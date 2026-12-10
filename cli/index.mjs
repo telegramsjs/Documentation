@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { loadConfig, resolveInput, CONFIG_FILES } from "./lib/config.mjs";
 import { generate, coverage } from "./lib/generate.mjs";
-import { resolveChangelog } from "./lib/changelog.mjs";
+import { resolveChangelog, fetchChangelog } from "./lib/changelog.mjs";
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USER_CWD = process.cwd();
@@ -124,6 +124,12 @@ async function getConfig(values) {
   }
   if (values.out) config.outDir = path.resolve(USER_CWD, values.out);
   if (values.lang) config.lang = values.lang;
+  let inputDir = null;
+  try {
+    inputDir = resolveInput(config);
+  } catch {}
+  const downloaded = await fetchChangelog(config, inputDir);
+  if (downloaded) config.changelog = [...[].concat(config.changelog ?? []), downloaded];
   return config;
 }
 
