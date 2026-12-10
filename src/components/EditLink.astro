@@ -1,0 +1,43 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+const DOCS_REPO = "telegramsjs/Documentation";
+
+const { editUrl, entry } = Astro.locals.starlightRoute;
+const repo = editUrl?.href.match(/^https:\/\/github\.com\/([^/]+\/[^/]+)\//)?.[1] ?? DOCS_REPO;
+const page = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const issue = new URL(`https://github.com/${repo}/issues/new`);
+issue.searchParams.set("title", `Docs: ${entry.data.title}`);
+issue.searchParams.set("body", `Page: ${page}\n\n<!-- What is wrong or missing? -->\n`);
+---
+
+<div class="tsd-edit print:hidden">
+  {editUrl && (
+    <a href={editUrl} target="_blank" rel="noopener">
+      <Icon name="pencil" size="1.1em" />
+      Edit this page
+    </a>
+  )}
+  <a href={issue.href} target="_blank" rel="noopener">
+    <Icon name="comment-alt" size="1.1em" />
+    Report an issue
+  </a>
+</div>
+
+<style>
+  .tsd-edit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .tsd-edit a {
+    display: inline-flex;
+    gap: 0.45rem;
+    align-items: center;
+    text-decoration: none;
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-edit a:hover {
+    color: var(--sl-color-white);
+  }
+</style>

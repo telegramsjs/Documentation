@@ -94,7 +94,7 @@ export function renderChangelog(source, { link, packageName, githubUrl } = {}) {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return `---\ntitle: Changelog\ndescription: ${yamlStr(description)}\neditUrl: false\n---\n\n${intro}\n${body}\n`;
+  return `---\ntitle: Changelog\ndescription: ${yamlStr(description)}\neditUrl: ${githubUrl ? yamlStr(githubUrl) : false}\n---\n\n${intro}\n${body}\n`;
 }
 
 /** `- **Chat / ChatMember:** text` → each name links to its API page when one exists. */

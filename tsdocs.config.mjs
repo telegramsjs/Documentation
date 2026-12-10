@@ -29,18 +29,21 @@ export default {
       folder: "telegram-types",
       label: "Telegram Types",
       sourceUrl: "https://github.com/telegramsjs/types/blob/main/src/{file}#L{line}",
+      jsr: "@telegramsjs/types",
     },
     "@telegram.ts/formatters": {
       input: ["../@telegram.ts-formatters/src", "../formatters/src", "node_modules/@telegram.ts/formatters/dist"],
       folder: "formatters",
       label: "Formatters",
       sourceUrl: "https://github.com/telegramsjs/formatters/blob/main/src/{file}#L{line}",
+      jsr: "@telegramsjs/formatters",
     },
     "@telegram.ts/collection": {
       input: ["../@telegram.ts-collection/src", "../collection/src", "node_modules/@telegram.ts/collection/dist"],
       folder: "collection",
       label: "Collection",
       sourceUrl: "https://github.com/telegramsjs/collection/blob/main/src/{file}#L{line}",
+      jsr: "@telegramsjs/collection",
     },
   },
 };

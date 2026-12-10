@@ -42,6 +42,7 @@ export default defineConfig({
         Head: "./src/components/Head.astro",
         ThemeSelect: "./src/components/ThemeSelect.astro",
         Footer: "./src/components/Footer.astro",
+        EditLink: "./src/components/EditLink.astro",
         Sidebar: "./src/components/Sidebar.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
       },
@@ -52,6 +53,7 @@ export default defineConfig({
           uiFontFamily: "'Inter Variable', system-ui, sans-serif",
         },
       },
+      editLink: { baseUrl: "https://github.com/telegramsjs/Documentation/edit/main/" },
       lastUpdated: false,
       pagination: true,
       sidebar: [

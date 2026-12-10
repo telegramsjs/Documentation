@@ -44,7 +44,14 @@ import HomeStats from "../../components/HomeStats.astro";
     bun add telegramsjs
     ```
   </TabItem>
+  <TabItem label="deno" icon="deno">
+    ```sh
+    deno add jsr:@telegramsjs/telegramsjs
+    ```
+  </TabItem>
 </Tabs>
+
+Also published on [npm](https://www.npmjs.com/package/telegramsjs) and [JSR](https://jsr.io/@telegramsjs/telegramsjs).
 
 ```ts title="bot.ts" {3,6-8}
 import { TelegramClient, InlineKeyboardBuilder } from "telegramsjs";

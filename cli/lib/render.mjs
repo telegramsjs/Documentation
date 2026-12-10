@@ -210,11 +210,16 @@ function badges(m, L) {
 const cleanCode = (s) => String(s).replace(/\bimport\(\s*(["'])[^"']+\1\s*\)\./g, "");
 const tsBlock = (s) => "```ts\n" + cleanCode(s) + "\n```";
 
-function sourceLink(config, decl, line, L) {
+function sourceUrl(config, decl, line) {
   const template = decl.package ? config.packages?.[decl.package]?.sourceUrl : config.sourceUrl;
-  if (!template || decl.noSource) return "";
+  if (!template || decl.noSource) return null;
+  return template.replace("{file}", decl.srcFile ?? decl.file).replace("{line}", String(line));
+}
+
+function sourceLink(config, decl, line, L) {
+  const url = sourceUrl(config, decl, line);
+  if (!url) return "";
   const file = decl.srcFile ?? decl.file;
-  const url = template.replace("{file}", file).replace("{line}", String(line));
   return `<a class="tsd-src" href="${escAttr(url)}" target="_blank" rel="noopener" title="${escAttr(L.source)}">${escHtml(file)}:${line}</a>`;
 }
 
@@ -359,7 +364,7 @@ export function renderPage(page, index, config, L) {
     frontmatter({
       title: decl.name,
       description: firstSentence(summary) || `${kindLabel} ${decl.name}`,
-      editUrl: false,
+      editUrl: sourceUrl(config, decl, decl.line) ?? false,
     }),
   );
 
@@ -549,15 +554,20 @@ function packageIndex(s, L, href) {
     `<span class="tsd-badge tsd-badge-package">${escHtml(pkg.name)}</span>`,
     pkg.version && `<span class="tsd-badge">v${escHtml(pkg.version)}</span>`,
     `<a class="tsd-src tsd-ext" href="https://www.npmjs.com/package/${pkg.name}" target="_blank" rel="noopener">npm ↗</a>`,
+    pkg.jsr && `<a class="tsd-src tsd-ext" href="https://jsr.io/${pkg.jsr}" target="_blank" rel="noopener">JSR ↗</a>`,
     pkg.changelog && `<a class="tsd-src" href="${href(pkg.folder)}changelog/">📝 Changelog</a>`,
   ];
   const install = [
     ["npm", "seti:npm", "npm install"],
     ["pnpm", "pnpm", "pnpm add"],
     ["yarn", "seti:yarn", "yarn add"],
-  ].map(
-    ([label, icon, cmd]) => `  <TabItem label="${label}" icon="${icon}">\n    \`\`\`sh\n    ${cmd} ${pkg.name}\n    \`\`\`\n  </TabItem>`,
-  );
+    pkg.jsr && ["deno", "deno", "deno add", `jsr:${pkg.jsr}`],
+  ]
+    .filter(Boolean)
+    .map(
+      ([label, icon, cmd, name = pkg.name]) =>
+        `  <TabItem label="${label}" icon="${icon}">\n    \`\`\`sh\n    ${cmd} ${name}\n    \`\`\`\n  </TabItem>`,
+    );
   const sample = (pages) =>
     pages
       .slice(0, 4)
