@@ -1,17 +1,156 @@
 ---
-import Default from "@astrojs/starlight/components/ThemeSelect.astro";
+import { Icon } from "@astrojs/starlight/components";
 import SeasonMenu from "./SeasonMenu.astro";
+
+const THEMES = [
+  { value: "light", icon: "sun", label: Astro.locals.t("themeSelect.light") },
+  { value: "dark", icon: "moon", label: Astro.locals.t("themeSelect.dark") },
+  { value: "auto", icon: "laptop", label: Astro.locals.t("themeSelect.auto") },
+] as const;
 ---
 
 <div class="tools">
   <SeasonMenu />
-  <Default />
+  <tsd-theme-switch class="tsd-theme" role="radiogroup" aria-label={Astro.locals.t("themeSelect.accessibleLabel")}>
+    <span class="tsd-theme-thumb" aria-hidden="true"></span>
+    {THEMES.map((t) => (
+      <button type="button" role="radio" data-theme-choice={t.value} aria-label={t.label} title={t.label}>
+        <Icon name={t.icon} size="1rem" />
+      </button>
+    ))}
+  </tsd-theme-switch>
 </div>
+
+{/* Inlined so the right segment is highlighted before the first paint. */}
+<script is:inline>
+  (() => {
+    let t = "";
+    try {
+      t = localStorage.getItem("starlight-theme") || "";
+    } catch {}
+    document.documentElement.dataset.themePref = t === "light" || t === "dark" ? t : "auto";
+  })();
+</script>
+
+<script>
+  type Theme = "auto" | "dark" | "light";
+  const KEY = "starlight-theme";
+  const root = document.documentElement;
+  const parse = (v: unknown): Theme => (v === "light" || v === "dark" ? v : "auto");
+  const load = (): Theme => {
+    try {
+      return parse(localStorage.getItem(KEY));
+    } catch {
+      return "auto";
+    }
+  };
+  const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+
+  function apply(theme: Theme) {
+    root.dataset.themePref = theme;
+    root.dataset.theme = theme === "auto" ? system() : theme;
+    document
+      .querySelectorAll<HTMLElement>("[data-theme-choice]")
+      .forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeChoice === theme)));
+    try {
+      localStorage.setItem(KEY, theme === "auto" ? "" : theme);
+    } catch {}
+  }
+
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+    if (load() === "auto") apply("auto");
+  });
+
+  customElements.define(
+    "tsd-theme-switch",
+    class extends HTMLElement {
+      connectedCallback() {
+        apply(load());
+        this.addEventListener("click", (e) => {
+          const b = (e.target as HTMLElement).closest<HTMLElement>("[data-theme-choice]");
+          if (b) apply(parse(b.dataset.themeChoice));
+        });
+        this.addEventListener("keydown", (e) => {
+          const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+          if (!step) return;
+          e.preventDefault();
+          const buttons = [...this.querySelectorAll<HTMLElement>("[data-theme-choice]")];
+          const i = buttons.findIndex((b) => b.dataset.themeChoice === load());
+          const next = buttons[(i + step + buttons.length) % buttons.length];
+          apply(parse(next.dataset.themeChoice));
+          next.focus();
+        });
+      }
+    },
+  );
+</script>
 
 <style>
   .tools {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+  .tsd-theme {
+    --seg: 1.85rem;
+    position: relative;
+    display: inline-flex;
+    padding: 0.125rem;
+    border-radius: 999px;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg-nav);
+  }
+  .tsd-theme-thumb {
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: var(--seg);
+    height: var(--seg);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sl-color-accent) 22%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 55%, transparent);
+    transition: transform 0.25s cubic-bezier(0.3, 1.3, 0.5, 1);
+  }
+  :global(:root[data-theme-pref="dark"]) .tsd-theme-thumb {
+    transform: translateX(var(--seg));
+  }
+  :global(:root[data-theme-pref="auto"]) .tsd-theme-thumb {
+    transform: translateX(calc(var(--seg) * 2));
+  }
+  .tsd-theme button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--seg);
+    height: var(--seg);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--sl-color-gray-3);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      transform 0.2s;
+  }
+  .tsd-theme button:hover {
+    color: var(--sl-color-white);
+  }
+  .tsd-theme button:active {
+    transform: scale(0.9);
+  }
+  .tsd-theme button:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 1px;
+  }
+  :global(:root[data-theme-pref="light"]) .tsd-theme [data-theme-choice="light"],
+  :global(:root[data-theme-pref="dark"]) .tsd-theme [data-theme-choice="dark"],
+  :global(:root[data-theme-pref="auto"]) .tsd-theme [data-theme-choice="auto"] {
+    color: var(--sl-color-text-accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tsd-theme-thumb {
+      transition: none;
+    }
   }
 </style>
