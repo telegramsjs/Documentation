@@ -9,7 +9,9 @@ const apiSidebar = fs.existsSync(sidebarFile)
   : { label: "API Reference", items: [{ label: "Run `npm run docs:gen` first", link: "/" }] };
 
 export default defineConfig({
-  site: "https://telegramsjs.com",
+  site: "https://telegramsjs.dev",
+  // Render pages in parallel: ~1100 link-preview images (src/pages/og) are generated at build time.
+  build: { concurrency: 8 },
   integrations: [
     starlight({
       title: "Telegramsjs",

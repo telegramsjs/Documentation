@@ -85,6 +85,10 @@ export function buildIndex(project, config, L) {
   const pages = [];
   const usedSlugs = new Set();
   const byName = new Map();
+  const packages = new Set((project.packages ?? []).map((p) => p.name));
+  for (const pkg of project.packages ?? []) {
+    config.groupLabels = { ...config.groupLabels, [pkg.folder]: config.groupLabels?.[pkg.folder] ?? pkg.label };
+  }
 
   for (const decl of declarations) {
     const group = groupOf(decl);
@@ -113,7 +117,7 @@ export function buildIndex(project, config, L) {
     byName.get(decl.name).push(page);
   }
 
-  const resolver = createResolver({ byName, imports: project.imports, config });
+  const resolver = createResolver({ byName, imports: project.imports, config, packages });
 
   for (const page of pages) {
     page.extendedBy = [];
@@ -146,11 +150,14 @@ export function ctxFor(decl, extraTypeParams = "") {
   };
   grab(decl.typeParams);
   grab(extraTypeParams);
-  return { file: decl.file, namespace: decl.namespace, typeParams: tp, self: decl.name };
+  return { file: decl.file, package: decl.package, namespace: decl.namespace, typeParams: tp, self: decl.name };
 }
 
-function createResolver({ byName, imports, config }) {
+function createResolver({ byName, imports, config, packages }) {
   const pick = (candidates, ctx, opts) => {
+    // A name only resolves inside its own package, unless it was imported from another one.
+    const pkg = opts.package ?? ctx.package;
+    candidates = candidates?.filter((p) => p.decl.package === pkg);
     if (!candidates?.length) return null;
     if (candidates.length === 1) return candidates[0];
     let list = candidates;
@@ -176,7 +183,11 @@ function createResolver({ byName, imports, config }) {
     const first = name.split(".")[0];
     const imp = imports[ctx.file]?.[first];
     if (imp) {
-      if (!imp.from.startsWith(".")) return null;
+      if (!imp.from.startsWith(".")) {
+        if (!packages.has(imp.from)) return null;
+        const realName = imp.name === "*" ? name.split(".").slice(1).join(".") : imp.name === "default" ? name : name.replace(first, imp.name);
+        return realName ? pick(byName.get(realName), ctx, { ...opts, package: imp.from }) : null;
+      }
       const dir = path.posix
         .normalize(path.posix.join(path.posix.dirname(ctx.file), imp.from))
         .replace(/\.d\.ts$|\.js$|\.ts$/, "")
@@ -226,6 +237,15 @@ function createResolver({ byName, imports, config }) {
         .replace(/\/index$/, "");
       const p = pick(byName.get(name), ctx, { preferDir: dir });
       return p ? { href: p.href, page: p } : null;
+    }
+    if (packages.has(mod)) {
+      const parts = name.split(".");
+      for (let i = parts.length; i >= 1; i--) {
+        const p = pick(byName.get(parts.slice(0, i).join(".")), ctx, { package: mod });
+        if (!p) continue;
+        const anchor = i < parts.length ? p.anchors.get(parts[i]) : null;
+        return { href: anchor ? `${p.href}#${anchor}` : p.href, page: p };
+      }
     }
     const fn = config.externalLinks?.[mod];
     if (typeof fn !== "function") return null;

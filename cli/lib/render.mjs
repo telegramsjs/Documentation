@@ -65,7 +65,7 @@ function linkType(text, ctx, resolver) {
       const im = /^import\(\s*(["'])([^"']+)\1\s*\)\.([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)/.exec(text.slice(i));
       if (im) {
         const r = resolver.linkImport(im[2], im[3], ctx);
-        const title = escAttr(`import("${im[2]}").${im[3]}`);
+        const title = escAttr(`${im[3]} — ${im[2]}`);
         if (r) {
           const ext = r.external ? ' class="tsd-ext" target="_blank" rel="noopener"' : "";
           out += `<a href="${escAttr(r.href)}"${ext} title="${title}">${escHtml(im[3])}</a>`;
@@ -205,10 +205,28 @@ function badges(m, L) {
   return b.map(([cls, text]) => `<span class="tsd-badge tsd-badge-${cls}">${escHtml(text)}</span>`).join(" ");
 }
 
-function sourceLink(config, file, line, L) {
-  if (!config.sourceUrl) return "";
-  const url = config.sourceUrl.replace("{file}", file).replace("{line}", String(line));
+/** `import("pkg").Name` → `Name` in code blocks: the name is linked to its own page below. */
+const cleanCode = (s) => String(s).replace(/\bimport\(\s*(["'])[^"']+\1\s*\)\./g, "");
+const tsBlock = (s) => "```ts\n" + cleanCode(s) + "\n```";
+
+function sourceLink(config, decl, line, L) {
+  const template = decl.package ? config.packages?.[decl.package]?.sourceUrl : config.sourceUrl;
+  if (!template) return "";
+  const file = decl.srcFile ?? decl.file;
+  const url = template.replace("{file}", file).replace("{line}", String(line));
   return `<a class="tsd-src" href="${escAttr(url)}" target="_blank" rel="noopener" title="${escAttr(L.source)}">${escHtml(file)}:${line}</a>`;
+}
+
+/** For a type from a local package: link to the official docs (externalLinks). */
+function apiLink(config, decl) {
+  const fn = decl.package && config.externalLinks?.[decl.package];
+  if (typeof fn !== "function") return "";
+  try {
+    const href = fn(decl.name.split(".")[0]);
+    return href ? `<a class="tsd-src tsd-ext" href="${escAttr(href)}" target="_blank" rel="noopener">Bot API ↗</a>` : "";
+  } catch {
+    return "";
+  }
 }
 
 function renderSignature(sig, ctx, resolver, L, { showDoc = true, showTypes = true } = {}) {
@@ -254,7 +272,7 @@ function typeBlockInline(type, ctx, resolver) {
 function renderMember(entry, page, ctx, resolver, config, L) {
   const m = entry.member;
   const out = [`### ${escMd(entry.heading)}`];
-  const meta = [badges(m, L), sourceLink(config, page.decl.file, m.line, L)].filter(Boolean).join(" ");
+  const meta = [badges(m, L), sourceLink(config, page.decl, m.line, L)].filter(Boolean).join(" ");
   if (meta) out.push(`<p class="tsd-member-meta">${meta}</p>`);
 
   if (m.kind === "property" || m.kind === "accessor" || m.kind === "index") {
@@ -266,7 +284,7 @@ function renderMember(entry, page, ctx, resolver, config, L) {
   }
 
   const sigs = m.signatures;
-  out.push("```ts\n" + sigs.map((s) => s.text).join("\n") + "\n```");
+  out.push(tsBlock(sigs.map((s) => s.text).join("\n")));
   const docs = sigs.map((s) => s.doc?.summary ?? "");
   const sameDoc = sigs.length === 1 || docs.every((d) => d === docs[0]);
   if (sameDoc) {
@@ -276,7 +294,7 @@ function renderMember(entry, page, ctx, resolver, config, L) {
     out.push(renderSignature(withDoc, ctx, resolver, L, { showTypes: sigs.length === 1 }));
   } else {
     sigs.forEach((s, i) => {
-      out.push(`<p class="tsd-overload">Overload ${i + 1}</p>\n\n\`\`\`ts\n${s.text}\n\`\`\``);
+      out.push(`<p class="tsd-overload">Overload ${i + 1}</p>\n\n${tsBlock(s.text)}`);
       out.push(renderSignature(s, ctx, resolver, L));
     });
   }
@@ -351,22 +369,24 @@ export function renderPage(page, index, config, L) {
     decl.doc?.tags.some((t) => t.tag === "deprecated")
       ? `<span class="tsd-badge tsd-badge-deprecated">${escHtml(L.deprecated)}</span>`
       : "",
-    sourceLink(config, decl.file, decl.line, L),
+    decl.package ? `<span class="tsd-badge tsd-badge-package">${escHtml(decl.package)}</span>` : "",
+    sourceLink(config, decl, decl.line, L),
+    apiLink(config, decl),
   ].filter(Boolean);
   out.push(`<p class="tsd-meta">${kindBadges.join(" ")}</p>`);
 
   if (summary) out.push(renderDocText(summary, ctx, resolver));
 
   if (decl.kind === "class" || decl.kind === "interface") {
-    out.push("```ts\n" + decl.header + "\n```");
+    out.push(tsBlock(decl.header));
   } else if (decl.kind === "type") {
-    out.push("```ts\n" + decl.text + "\n```");
+    out.push(tsBlock(decl.text));
   } else if (decl.kind === "variable") {
-    out.push("```ts\n" + decl.text + "\n```");
+    out.push(tsBlock(decl.text));
   } else if (decl.kind === "enum") {
-    out.push("```ts\n" + decl.text + "\n```");
+    out.push(tsBlock(decl.text));
   } else if (decl.kind === "function") {
-    out.push("```ts\n" + decl.signatures.map((s) => s.text).join("\n") + "\n```");
+    out.push(tsBlock(decl.signatures.map((s) => s.text).join("\n")));
   }
 
   const h = decl.heritage;
@@ -416,7 +436,7 @@ export function renderPage(page, index, config, L) {
     out.push(
       decl.children
         .map((c) => {
-          const p = index.byName.get(c.name)?.find((x) => x.decl.kind === c.kind);
+          const p = index.byName.get(c.name)?.find((x) => x.decl.kind === c.kind && x.decl.package === decl.package);
           const doc = p ? firstSentence(p.decl.doc?.summary ?? "") : "";
           return p ? `- [\`${c.name}\`](${p.href})${doc ? " — " + escapeOutsideCode(doc) : ""}` : `- \`${c.name}\``;
         })

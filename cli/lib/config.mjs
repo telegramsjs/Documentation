@@ -18,6 +18,15 @@ const DEFAULTS = {
   externalLinks: {
     "@telegram.ts/types": (name) => `https://core.telegram.org/bots/api#${name.toLowerCase()}`,
   },
+  // Dependencies whose .d.ts files are rendered as local pages: `import("pkg").X` links there.
+  packages: {
+    "@telegram.ts/types": {
+      input: ["../@telegram.ts-types/src", "../types/src", "node_modules/@telegram.ts/types/src"],
+      folder: "telegram-types",
+      label: "Telegram Types",
+      sourceUrl: "https://github.com/telegramsjs/types/blob/main/src/{file}#L{line}",
+    },
+  },
 };
 
 export async function loadConfig(cwd, explicitPath) {
@@ -42,6 +51,7 @@ export async function loadConfig(cwd, explicitPath) {
     ...user,
     groupLabels: { ...DEFAULTS.groupLabels, ...(user.groupLabels ?? {}) },
     externalLinks: { ...DEFAULTS.externalLinks, ...(user.externalLinks ?? {}) },
+    packages: { ...DEFAULTS.packages, ...(user.packages ?? {}) },
   };
   config.configFile = file;
   config.cwd = cwd;
@@ -59,4 +69,21 @@ export function resolveInput(config) {
       candidates.map((c) => "  - " + path.resolve(config.cwd, c)).join("\n") +
       "\nSet `input` in tsdocs.config.mjs or pass --input <dir>.",
   );
+}
+
+/** Local packages that exist on disk: [{ name, dir, folder, label, sourceUrl }]. */
+export function resolvePackages(config) {
+  const out = [];
+  for (const [name, pkg] of Object.entries(config.packages ?? {})) {
+    if (!pkg) continue;
+    const candidates = Array.isArray(pkg.input) ? pkg.input : [pkg.input];
+    const dir = candidates
+      .filter(Boolean)
+      .map((c) => path.resolve(config.cwd, c))
+      .find((abs) => fs.existsSync(abs) && fs.statSync(abs).isDirectory());
+    if (!dir) continue;
+    const folder = pkg.folder ?? name.replace(/^@/, "").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
+    out.push({ name, dir, folder, label: pkg.label ?? name, sourceUrl: pkg.sourceUrl });
+  }
+  return out;
 }

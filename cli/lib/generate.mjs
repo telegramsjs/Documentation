@@ -4,7 +4,7 @@ import { parseProject } from "./parser.mjs";
 import { buildIndex } from "./model.mjs";
 import { renderPage, renderIndexes } from "./render.mjs";
 import { labelsFor } from "./i18n.mjs";
-import { resolveInput } from "./config.mjs";
+import { resolveInput, resolvePackages } from "./config.mjs";
 
 const MANIFEST = ".tsdocs-manifest.json";
 
@@ -31,9 +31,26 @@ function writeIfChanged(file, content) {
 function analyze(config) {
   const inputDir = resolveInput(config);
   const project = parseProject(inputDir);
+  const packages = resolvePackages(config);
+  for (const pkg of packages) addPackage(project, pkg);
   const L = labelsFor(config.lang);
   const index = buildIndex(project, config, L);
-  return { inputDir, project, index, L };
+  return { inputDir, project, index, L, packages };
+}
+
+/** Parse a dependency's .d.ts files and merge them into the project under `<folder>/…`. */
+function addPackage(project, pkg) {
+  const sub = parseProject(pkg.dir);
+  const prefix = (f) => `${pkg.folder}/${f}`;
+  for (const d of sub.declarations) {
+    d.srcFile = d.file;
+    d.file = prefix(d.file);
+    d.package = pkg.name;
+  }
+  project.declarations.push(...sub.declarations);
+  for (const [f, imports] of Object.entries(sub.imports)) project.imports[prefix(f)] = imports;
+  project.files.push(...sub.files.map(prefix));
+  project.packages = [...(project.packages ?? []), pkg];
 }
 
 export function generate(config, { clean = false, json = false } = {}) {

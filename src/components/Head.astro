@@ -5,9 +5,23 @@ import { runtimeModes } from "../seasons/modes";
 
 const source = `window.TSD_MODES=${JSON.stringify(runtimeModes())};${runtime};TSDSeason.apply();`;
 const boot = await import("rolldown/utils").then(({ minifySync }) => minifySync("boot.js", source).code).catch(() => source);
+
+// Link previews (Discord, Telegram, Slack, X…): Starlight already sets og:title/description/url,
+// here we add the per-page image from src/pages/og/[...slug].jpg.ts and the embed colour.
+const { id, entry } = Astro.locals.starlightRoute;
+const ogImage = new URL(`${import.meta.env.BASE_URL}og/${id || "index"}.jpg`.replace(/\/+/g, "/"), Astro.site ?? Astro.url).href;
+const ogAlt = `${entry.data.title} — Telegramsjs documentation`;
 ---
 
 <Default />
+<meta name="theme-color" content="#2aa3ef" />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogAlt} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={ogAlt} />
 <link rel="stylesheet" href={`${import.meta.env.BASE_URL}seasons.css`} />
 <script is:inline set:html={boot}></script>
 <script>

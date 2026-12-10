@@ -1,195 +1,219 @@
 # telegramsjs-docs
 
-Отдельный сайт документации для [telegramsjs](https://github.com/Telegramsjs/telegramsjs) на **Astro Starlight**.
-Справочник API **генерируется автоматически** из папки `typings/` библиотеки встроенным CLI `tsdocs`.
+A standalone documentation site for [telegramsjs](https://github.com/Telegramsjs/telegramsjs), built with **Astro Starlight**.
+The API reference is **generated automatically** from the library's `typings/` folder by the built-in `tsdocs` CLI.
 
 ```
 telegramsjs/typings/index.d.ts           →  /api/classes/…, /api/interfaces/…, /api/types/…, /api/constants/…
 telegramsjs/typings/telegram/Bot.d.ts    →  /api/telegram/bot/…
 telegramsjs/typings/telegram/Markup.d.ts →  /api/telegram/markup/…
+@telegram.ts/types/src/messageTypes.d.ts →  /api/telegram-types/message-types/…
 ```
 
-На странице `/api/` — интерактивный обозреватель: поиск по всем объявлениям, фильтр по типу и разделу.
-Сейчас из typings v4.15.0 получается **473 объявления → 490 страниц** (165 классов, 245 интерфейсов, 45 типов, константы, enum, namespace), сборка сайта ~15 с.
+The `/api/` page has an interactive explorer: search across every declaration, filter by kind and section.
+Typings v4.16.0 together with `@telegram.ts/types` currently produce **1060 declarations → 1091 pages**; a full site build takes about 45 s.
 
-## Быстрый старт
+## Quick start
 
-Положите проект рядом с библиотекой (путь настраивается):
+Put the project next to the library (the path is configurable):
 
 ```
 projects/
-├── telegramsjs/          ← репозиторий библиотеки (нужна только папка typings/)
-└── telegramsjs-docs/     ← этот проект
+├── telegramsjs/          ← library repository (only typings/ is needed)
+├── @telegram.ts-types/   ← @telegram.ts/types repository (optional)
+└── telegramsjs-docs/     ← this project
 ```
 
 ```sh
 cd telegramsjs-docs
 npm install
-npm run dev        # генерация + слежение за typings/ + astro dev → http://localhost:4321
-npm run build      # чистая генерация + astro build → dist/
-npm run preview    # просмотр собранного сайта
+npm run dev        # generate + watch typings/ + astro dev → http://localhost:4321
+npm run build      # clean generate + astro build → dist/
+npm run preview    # preview the built site
 ```
 
-Если библиотеки рядом нет, CLI возьмёт `./typings` или `node_modules/telegramsjs/typings`
-(`npm i -D telegramsjs` — typings входят в npm-пакет).
+If the library is not next to the project, the CLI falls back to `./typings` or `node_modules/telegramsjs/typings`
+(`npm i -D telegramsjs` — the typings ship with the npm package).
 
-## CLI `tsdocs`
+## The `tsdocs` CLI
 
-### Глобальная команда
+### Global command
 
 ```sh
 cd telegramsjs-docs
 npm install
-npm link            # теперь `tsdocs` доступна в любой папке
+npm link            # `tsdocs` is now available in any folder
 ```
 
-`tsdocs` всегда работает с _этим_ проектом документации, из какой бы папки её ни вызвали.
-Typings ищутся так (первое найденное):
+`tsdocs` always works with _this_ documentation project, no matter which folder it is called from.
+Typings are looked up in this order (first match wins):
 
-1. `--input <dir>` — относительно текущей папки;
-2. `./typings` в текущей папке — то есть внутри репозитория библиотеки достаточно `tsdocs build`;
-3. `input` из `tsdocs.config.mjs` (относительно проекта документации).
+1. `--input <dir>` — relative to the current folder;
+2. `./typings` in the current folder — so inside the library repository a plain `tsdocs build` is enough;
+3. `input` from `tsdocs.config.mjs` (relative to the documentation project).
 
-`tsdocs info` показывает, какие папки будут использованы. Готовый сайт — в `telegramsjs-docs/dist`.
+`tsdocs info` shows which folders will be used. The built site ends up in `telegramsjs-docs/dist`.
 
-### Скрипты npm
+### npm scripts
 
-| Команда                  | Что делает                                                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`            | Генерирует страницы, следит за `typings/` и запускает `astro dev`. Меняете `.d.ts` → страница и сайдбар обновляются сразу. |
-| `npm run build`          | `generate --clean` + `astro build`.                                                                                        |
-| `npm run docs:gen`       | Только сгенерировать Markdown и `src/generated/sidebar.json`.                                                              |
-| `npm run docs:watch`     | Генерировать и перегенерировать при каждом изменении, без Astro.                                                           |
-| `npm run docs:coverage`  | Покрытие JSDoc и список недокументированных членов (`--min 80` → код выхода 1 для CI).                                     |
-| `npm run tsdocs -- init` | Создать `tsdocs.config.mjs`.                                                                                               |
-| `npm run tsdocs -- help` | Справка.                                                                                                                   |
-| `tsdocs info`            | Какой проект, typings и папки вывода используются.                                                                         |
+| Command                  | What it does                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`            | Generates pages, watches `typings/` and runs `astro dev`. Edit a `.d.ts` → the page and sidebar update live. |
+| `npm run build`          | `generate --clean` + `astro build`.                                                                          |
+| `npm run docs:gen`       | Only generate the Markdown and `src/generated/sidebar.json`.                                                 |
+| `npm run docs:watch`     | Generate and regenerate on every change, without Astro.                                                      |
+| `npm run docs:coverage`  | JSDoc coverage and a list of undocumented members (`--min 80` → exit code 1 for CI).                         |
+| `npm run tsdocs -- init` | Create `tsdocs.config.mjs`.                                                                                  |
+| `npm run tsdocs -- help` | Help.                                                                                                        |
+| `tsdocs info`            | Which project, typings and output folders are used.                                                          |
 
-Флаги: `-i/--input <dir>`, `-o/--out <dir>`, `-c/--config <file>`, `--lang en|ru|uk`, `--clean`, `--json` (дополнительно записать полную модель в `src/generated/api.json`).
-Неизвестные CLI флаги передаются в Astro: `npm run dev -- --port 4322 --host`.
+Flags: `-i/--input <dir>`, `-o/--out <dir>`, `-c/--config <file>`, `--lang en|ru|uk`, `--clean`, `--json` (also write the full model to `src/generated/api.json`).
+Unknown CLI flags are passed through to Astro: `npm run dev -- --port 4322 --host`.
 
-### Что генерируется
+### What gets generated
 
-- Страница на каждый класс, интерфейс, тип, enum, функцию, константу и namespace (включая `InlineKeyboardButton.UrlButton` и т.п.).
-- Конструкторы, свойства, геттеры, методы со всеми перегрузками; параметры и возвращаемые значения из JSDoc
+- A page for every class, interface, type, enum, function, constant and namespace (including `InlineKeyboardButton.UrlButton` and the like).
+- Constructors, properties, getters and methods with all overloads; parameters and return values from JSDoc
   (`@param`, `@returns`, `@example`, `@deprecated`, `@see`, `@default`, `{@link …}`).
-- Ссылки внутри сигнатур типов: всё, что объявлено в `typings/`, становится ссылкой; типы из `@telegram.ts/types` ведут на core.telegram.org/bots/api.
-- Блоки _Extends / Implements / Extended by / Inherited from_, ссылки на исходник на GitHub с номером строки.
-- `src/generated/sidebar.json` (подхватывается в `astro.config.mjs`) ; с флагом `--json` — ещё и `src/generated/api.json` (полная модель API).
-- Файлы перезаписываются только при изменении содержимого, страницы удалённых объявлений удаляются.
+- Links inside type signatures: everything declared in `typings/` becomes a link.
+- Types from `@telegram.ts/types` (`import("@telegram.ts/types").X` and `import { X } from "@telegram.ts/types"`) link to local pages under `/api/telegram-types/…`,
+  generated from the package folder (`packages` in `tsdocs.config.mjs`: the sibling types repository first, otherwise `node_modules/@telegram.ts/types/src`).
+  Code blocks show `import("…").X` as plain `X`. Each type page has a "Bot API ↗" link to core.telegram.org;
+  if the package folder is not found, links point to core.telegram.org as before.
+- _Extends / Implements / Extended by / Inherited from_ blocks and links to the source on GitHub with the line number.
+- `src/generated/sidebar.json` (picked up by `astro.config.mjs`); with `--json`, also `src/generated/api.json` (the full API model).
+- Files are only rewritten when their content changes; pages of removed declarations are deleted.
 
-Сгенерированное (`src/content/docs/api/`, `src/generated/`) лежит в `.gitignore` — оно собирается заново при каждом `dev`/`build`.
+Generated output (`src/content/docs/api/`, `src/generated/`) is in `.gitignore` — it is rebuilt on every `dev`/`build`.
 
-## Настройка — `tsdocs.config.mjs`
+### Link previews
+
+Every page gets Open Graph / Twitter meta tags, so a link pasted into Discord, Telegram, Slack or X expands into a large card.
+`src/pages/og/[...slug].jpg.ts` renders a 1200×630 image per page at build time (logo, title, description, section) with `sharp`;
+`src/components/Head.astro` adds `og:image`, `twitter:image` and `theme-color` (the colour of the Discord embed bar).
+The background is rendered once and only the text is drawn per page; `build.concurrency` in `astro.config.mjs` renders pages in parallel.
+
+## Configuration — `tsdocs.config.mjs`
 
 ```js
 export default {
-  input: ["../telegramsjs/typings", "./typings", "node_modules/telegramsjs/typings"], // первая существующая
+  input: ["../telegramsjs/typings", "./typings", "node_modules/telegramsjs/typings"], // first existing one
   outDir: "src/content/docs/api",
   basePath: "api",
-  siteBase: "/", // то же значение, что `base` в astro.config.mjs
-  lang: "en", // язык подписей: "en" | "ru" | "uk"
+  siteBase: "/", // same value as `base` in astro.config.mjs
+  lang: "en", // label language: "en" | "ru" | "uk"
   sourceUrl: "https://github.com/Telegramsjs/telegramsjs/blob/main/typings/{file}#L{line}",
   groupLabels: { telegram: "Telegram Bot API" },
-  includeInternal: true, // документировать и неэкспортированные классы (PermissionManager, RichBlock*)
+  includeInternal: true, // also document non-exported classes (PermissionManager, RichBlock*)
   collapsed: true,
   externalLinks: {
     "@telegram.ts/types": (name) => `https://core.telegram.org/bots/api#${name.toLowerCase()}`,
   },
+  // Dependencies rendered as local pages (first existing folder is used)
+  packages: {
+    "@telegram.ts/types": {
+      input: ["../@telegram.ts-types/src", "node_modules/@telegram.ts/types/src"],
+      folder: "telegram-types",
+      label: "Telegram Types",
+      sourceUrl: "https://github.com/telegramsjs/types/blob/main/src/{file}#L{line}",
+    },
+  },
 };
 ```
 
-Ручные страницы (гайды) — в `src/content/docs/guides/`, главная — `src/content/docs/index.mdx`, стили — `src/styles/custom.css`.
+Hand-written pages (guides) live in `src/content/docs/guides/`, the home page is `src/content/docs/index.mdx`, styles are in `src/styles/`.
 
-## Сезоны, праздники и пасхалки
+## Seasons, holidays and easter eggs
 
-Сайт сам меняет оформление по дате посетителя: акцентный цвет и градиенты, плашка на главной, аксессуар на логотипе, анимация и приветствие. Приветствие показывается только когда режим сменился (например, наступил праздник) и не чаще раза в 7 дней для одного режима; при выборе режима в меню ✨ — сразу. Интервал — `GREET_EVERY_DAYS` в `src/seasons/effects.ts`.
+The site changes its look based on the visitor's date: accent colour and gradients, a banner on the home page, an accessory on the logo, an animation and a greeting. The greeting only appears when the mode changes (for example, a holiday starts) and at most once every 7 days per mode; picking a mode in the ✨ menu shows it immediately. The interval is `GREET_EVERY_DAYS` in `src/seasons/effects.ts`.
 
-| Режим                     | Когда                                       | Что происходит                                                                                        |
-| ------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 🎄 New Year               | 15 дек – 14 янв                             | снег, мигающая гирлянда под шапкой, колпак Санты на логотипе, обратный отсчёт до Нового года в футере |
-| ❄️ Winter                 | остальная зима                              | лёгкий снег, ледяная палитра                                                                          |
-| 💘 Valentine              | 13–15 фев                                   | сердечки, розовая палитра                                                                             |
-| 🌸 Spring                 | март – май                                  | лепестки сакуры                                                                                       |
-| 🃏 April Fools            | 1 апреля                                    | логотип вверх ногами, по низу экрана ползают баги — их можно давить, счётчик сохраняется              |
-| 🐣 Easter                 | ±3 дня от западной **и** православной Пасхи | охота за яйцами: на каждой странице спрятано яйцо, собери 7 → конфетти                                |
-| ☀️ Summer                 | июнь – август                               | светлячки, тёплая палитра, очки на логотипе                                                           |
-| ✈️ Telegram b-day         | 14 августа                                  | летят бумажные самолётики, шарик на логотипе                                                          |
-| 🎂 Author's birthday      | 2 ноября                                    | воздушные шары и подарки, конфетти при входе, «🥳» на логотипе, плашка «Happy birthday, Sempai!»      |
-| 🎊 Pavel Durov's birthday | 10 октября                                  | самолётики + шары и торты, «🎂» на логотипе, плашка «Happy birthday, Pavel Durov!»                    |
-| 🍂 Autumn                 | сент – нояб                                 | падающие листья                                                                                       |
-| 💻 Programmer's Day       | 256-й день года                             | «матрица» из 0 и 1, зелёная палитра                                                                   |
-| 🎃 Halloween              | 25 окт – 1 нояб                             | летучие мыши, паук спускается из шапки, тёмно-оранжевая тема                                          |
+| Mode                      | When                                           | What happens                                                                                           |
+| ------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 🎄 New Year               | Dec 15 – Jan 14                                | snow, a blinking garland under the header, a Santa hat on the logo, a New Year countdown in the footer |
+| ❄️ Winter                 | the rest of winter                             | light snow, icy palette                                                                                |
+| 💘 Valentine              | Feb 13–15                                      | hearts, pink palette                                                                                   |
+| 🌸 Spring                 | March – May                                    | sakura petals                                                                                          |
+| 🃏 April Fools            | April 1                                        | upside-down logo, bugs crawl along the bottom of the screen — squash them, the counter is saved        |
+| 🐣 Easter                 | ±3 days around Western **and** Orthodox Easter | egg hunt: an egg is hidden on every page, collect 7 → confetti                                         |
+| ☀️ Summer                 | June – August                                  | fireflies, warm palette, sunglasses on the logo                                                        |
+| ✈️ Telegram b-day         | August 14                                      | paper planes fly by, a balloon on the logo                                                             |
+| 🎂 Author's birthday      | November 2                                     | balloons and gifts, confetti on entry, "🥳" on the logo, a "Happy birthday, Sempai!" banner            |
+| 🎊 Pavel Durov's birthday | October 10                                     | planes + balloons and cakes, "🎂" on the logo, a "Happy birthday, Pavel Durov!" banner                 |
+| 🍂 Autumn                 | Sept – Nov                                     | falling leaves                                                                                         |
+| 💻 Programmer's Day       | 256th day of the year                          | a "matrix" of 0s and 1s, green palette                                                                 |
+| 🎃 Halloween              | Oct 25 – Nov 1                                 | bats, a spider drops from the header, dark orange theme                                                |
 
-**Навигация.** Сайдбар полностью свой (`src/components/Sidebar.astro`): сезонная карточка сверху, живой фильтр по всем 476 страницам с подсветкой совпадений,
-цветные значки типов (C / I / T / E / F / K / N), счётчики в группах, активная страница — градиентная «таблетка» с эмодзи текущего сезона.
-Страницы категорий (`/api/classes/` и т.д.) — доски `CategoryBoard`: баннер со статистикой, фильтр, сортировка «А→Я / самые большие», вид «карточки / список», переход по буквам.
-На `/api/` — блок разделов `SectionBoard`: плитки разделов библиотеки и «док» файлов Bot API.
+**Navigation.** The sidebar is fully custom (`src/components/Sidebar.astro`): a seasonal card at the top, a live filter across all pages with match highlighting,
+coloured kind icons (C / I / T / E / F / K / N), counters in groups, and the active page as a gradient "pill" with the current season's emoji.
+Category pages (`/api/classes/` etc.) are `CategoryBoard` boards: a stats banner, a filter, "A→Z / largest" sorting, "cards / list" view and jump-to-letter.
+`/api/` has the `SectionBoard` block: tiles for the library sections and a "dock" of Bot API files.
 
-Кнопка с эмодзи в шапке открывает меню: включить/выключить анимации, посмотреть любой режим, вернуться к календарю.
-Любой режим можно открыть ссылкой: `?season=halloween` (`?season=auto` — сброс). Если в системе включено «уменьшение движения», анимации по умолчанию выключены.
+The emoji button in the header opens a menu: turn animations on/off, preview any mode, go back to the calendar.
+Any mode can be opened by link: `?season=halloween` (`?season=auto` resets). If "reduce motion" is enabled in the OS, animations are off by default.
 
-**Пасхалки (работают всегда):**
+**Easter eggs (always on):**
 
-- Код Konami `↑ ↑ ↓ ↓ ← → ← → B A` → party-parrot режим, конфетти.
-- Наберите на любой странице (не в поле ввода) `/start`, `/help`, `/parrot`, `/party`, `/snow`, `/confetti`, `/season`, `/eggs` → ответ «бота» в стиле сообщения Telegram.
-- 5 быстрых кликов по логотипу → «Kraa! 🦜» и перья.
-- Двойной клик по логотипу на главной → попугай улетает и возвращается.
-- Страница 404 — потерявшийся попугай, на клик отвечает шутками.
-- В фильтре сайдбара: `/` фокусирует его; набранная команда (`/start`, `/party`…) выполняется сразу; слово `parrot` выпускает попугаев.
-- 7 кликов по сезонной карточке в сайдбаре → вечеринка.
-- `/bday` — сколько дней до дня рождения автора (2.11), Павла Дурова (10.10) и Telegram (14.08); в сам день — конфетти.
-- Ночью (00–05) — сова напомнит пойти спать.
-- В консоли браузера — приветствие для разработчиков.
+- Konami code `↑ ↑ ↓ ↓ ← → ← → B A` → party-parrot mode, confetti.
+- Type `/start`, `/help`, `/parrot`, `/party`, `/snow`, `/confetti`, `/season` or `/eggs` on any page (outside an input) → a "bot" replies in a Telegram-style message.
+- 5 quick clicks on the logo → "Kraa! 🦜" and feathers.
+- Double-click the logo on the home page → the parrot flies away and comes back.
+- The 404 page is a lost parrot that answers clicks with jokes.
+- In the sidebar filter: `/` focuses it; a typed command (`/start`, `/party`…) runs immediately; the word `parrot` releases parrots.
+- 7 clicks on the seasonal card in the sidebar → party.
+- `/bday` — days until the author's birthday (Nov 2), Pavel Durov's (Oct 10) and Telegram's (Aug 14); confetti on the day itself.
+- At night (00–05) an owl reminds you to go to bed.
+- A greeting for developers in the browser console.
 
-**Производительность.** Ещё до отрисовки страницы сайт определяет класс устройства (`data-perf` = `high` / `mid` / `low`) по памяти, числу ядер, типу экрана, режиму экономии трафика и «уменьшению движения».
+**Performance.** Before the page is painted, the site detects a device class (`data-perf` = `high` / `mid` / `low`) from memory, core count, screen type, data-saver mode and "reduce motion".
 
-- `high` — всё включено: размытие стекла, анимированные градиенты, наклон карточек, до 60 кадров/с для частиц.
-- `mid` (телефоны, 4 ГБ/4 ядра) — без размытия и анимации градиентов, частиц ~60 %, 40 кадров/с, плотность пикселей ≤ 1.5.
-- `low` — анимации по умолчанию выключены; если включить — частиц ~35 %, 30 кадров/с.
-- Через 1,5 с после загрузки сайт замеряет реальный FPS; если он ниже 32 — понижает класс на сессию. Во время эффектов работает «сторож»: при просадках уменьшает число частиц, а если не помогает — выключает их и показывает подсказку.
-- В меню ✨ есть переключатель **Quality: Auto / Lite / Full** — ручной выбор сохраняется.
-- Частицы рисуются из заранее подготовленных спрайтов, анимации — только через `transform`/`opacity`, длинные списки используют `content-visibility`, фильтры пересчитываются не чаще раза за кадр.
+- `high` — everything on: glass blur, animated gradients, card tilt, up to 60 fps for particles.
+- `mid` (phones, 4 GB / 4 cores) — no blur or gradient animation, ~60 % particles, 40 fps, pixel density ≤ 1.5.
+- `low` — animations off by default; if enabled — ~35 % particles, 30 fps.
+- 1.5 s after load the site measures the real FPS; below 32 it lowers the class for the session. While effects run, a watchdog reduces the particle count on frame drops and, if that doesn't help, turns them off and shows a hint.
+- The ✨ menu has a **Quality: Auto / Lite / Full** switch — a manual choice is remembered.
+- Particles are drawn from pre-rendered sprites, animations use only `transform`/`opacity`, long lists use `content-visibility`, and filters recompute at most once per frame.
 
-**Шапки.** У каждого режима своя SVG-шапка на иконке-попугае в шапке сайта и на попугае в логотипе на главной: колпак Санты, вязаная шапка, ободок с сердечками, венок, шутовской колпак, заячьи уши, соломенная шляпа, праздничные колпаки (Telegram, Дуров, автор), кепка с пропеллером, шляпа ведьмы, берет с листом. Шапки — в `src/seasons/hats.ts`, у режима поле `hat`.
+**Hats.** Every mode has its own SVG hat on the parrot icon in the header and on the parrot in the home-page logo: a Santa hat, a knitted beanie, a heart headband, a wreath, a jester hat, bunny ears, a straw hat, party hats (Telegram, Durov, author), a propeller cap, a witch hat, a beret with a leaf. Hats live in `src/seasons/hats.ts`; a mode refers to one via its `hat` field.
 
-**Как добавить или изменить режим.** Всё описано в одном файле — `src/seasons/modes.ts`: эмодзи, подписи, приветствие, цвета, акцент, шапка, эффект и даты.
-Правила дат: `{ from: "MM-DD", to: "MM-DD" }` (можно через Новый год), `{ months: [...] }`, `{ easter: [дней до, дней после] }`, `{ dayOfYear: 256 }`.
-Порядок в массиве = приоритет (праздники выше сезонов). Имя автора — константа `AUTHOR` в том же файле.
-Палитры CSS генерируются из этих данных; эффект — ключ в `PRESETS` в `src/seasons/effects.ts`.
+**Adding or changing a mode.** Everything is in one file — `src/seasons/modes.ts`: emoji, labels, greeting, colours, accent, hat, effect and dates.
+Date rules: `{ from: "MM-DD", to: "MM-DD" }` (may wrap around New Year), `{ months: [...] }`, `{ easter: [days before, days after] }`, `{ dayOfYear: 256 }`.
+Order in the array = priority (holidays above seasons). The author's name is the `AUTHOR` constant in the same file.
+CSS palettes are generated from this data; the effect is a key in `PRESETS` in `src/seasons/effects.ts`.
 
-## Деплой
+## Deployment
 
-Сайт хостится на **Cloudflare Workers** (статические ассеты из `dist/`, конфиг — `wrangler.jsonc`).
+The site is hosted on **Cloudflare Workers** (static assets from `dist/`, configured in `wrangler.jsonc`).
 
-`.github/workflows/deploy.yml` — GitHub Actions: клонирует `Telegramsjs/telegramsjs` (только `typings/`), считает покрытие, собирает и выкладывает через `wrangler deploy`.
-Запускается при push, вручную, раз в сутки и по `repository_dispatch: typings-updated` (можно дёргать из репозитория библиотеки после релиза).
-Нужны секреты репозитория: `CLOUDFLARE_API_TOKEN` (шаблон «Edit Cloudflare Workers») и `CLOUDFLARE_ACCOUNT_ID`.
+`.github/workflows/deploy.yml` — GitHub Actions: clones `Telegramsjs/telegramsjs` (only `typings/`), computes coverage, builds and deploys with `wrangler deploy`.
+It runs on push, manually, once a day and on `repository_dispatch: typings-updated` (can be triggered from the library repository after a release).
+Required repository secrets: `CLOUDFLARE_API_TOKEN` (the "Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`.
 
-Локально: `npx wrangler login`, затем `npm run deploy` (сборка + деплой) или `npm run cf:dev` (проверка в локальном workerd).
-Через Git-интеграцию Cloudflare (Workers Builds): build command `npm run build`, deploy command `npx wrangler deploy`; typings возьмутся из `node_modules/telegramsjs` (последний релиз в npm).
+Locally: `npx wrangler login`, then `npm run deploy` (build + deploy) or `npm run cf:dev` (check in a local workerd).
+With Cloudflare's Git integration (Workers Builds): build command `npm run build`, deploy command `npx wrangler deploy`; typings are taken from `node_modules/telegramsjs` (latest npm release).
 
-## Структура
+## Structure
 
 ```
 cli/
-  index.mjs          команды CLI (generate / watch / dev / build / preview / coverage / init)
-  lib/parser.mjs     .d.ts → JSON-модель (TypeScript Compiler API)
-  lib/model.mjs      слаги, URL, якоря, резолвер ссылок между типами
-  lib/render.mjs     модель → Markdown-страницы Starlight + sidebar
-  lib/generate.mjs   запись файлов, удаление устаревших, coverage
-  lib/i18n.mjs       подписи en / ru / uk
-src/components/      Head, SiteTitle, ThemeSelect, Footer, Sidebar(+SidebarNode) — переопределения Starlight
+  index.mjs          CLI commands (generate / watch / dev / build / preview / coverage / init)
+  lib/parser.mjs     .d.ts → JSON model (TypeScript Compiler API)
+  lib/model.mjs      slugs, URLs, anchors, cross-type link resolver
+  lib/render.mjs     model → Starlight Markdown pages + sidebar
+  lib/generate.mjs   writing files, removing stale ones, local packages, coverage
+  lib/config.mjs     config loading, typings and package folder lookup
+  lib/i18n.mjs       en / ru / uk labels
+src/components/      Head, SiteTitle, ThemeSelect, Footer, Sidebar(+SidebarNode) — Starlight overrides
                      ApiExplorer, CategoryBoard, SectionBoard, HomeStats, SeasonMenu
-                     общие: Stats, SearchField, Empty, KindIcon
-src/lib/data.ts      сгенерированные данные (stats/explorer) + типы и подписи видов
-src/lib/filter.ts    общие помощники живого фильтра, кнопок-переключателей и счётчиков
-src/pages/           seasons.css (палитры режимов) и hats/*.svg — собираются из src/seasons
-src/seasons/         modes.ts (все режимы), runtime.js (выбор режима по дате), effects.ts (эффекты и пасхалки)
+                     shared: Stats, SearchField, Empty, KindIcon
+src/lib/data.ts      generated data (stats/explorer) + kind types and labels
+src/lib/filter.ts    shared helpers for the live filter, toggle buttons and counters
+src/pages/           seasons.css (mode palettes), hats/*.svg — built from src/seasons;
+                     og/*.jpg — link preview images
+src/seasons/         modes.ts (all modes), runtime.js (picking a mode by date), effects.ts (effects and easter eggs)
 src/styles/          theme.css, effects.css, sidebar.css, search.css, api.css
-src/content/docs/    контент Starlight (api/ — генерируется)
-astro.config.mjs     Starlight + сгенерированный сайдбар
-tsdocs.config.mjs    настройки CLI
+src/content/docs/    Starlight content (api/ is generated)
+astro.config.mjs     Starlight + the generated sidebar
+tsdocs.config.mjs    CLI settings
 ```
 
-Требуется Node.js ≥ 20.3 (рекурсивный `fs.watch`).
+Requires Node.js ≥ 22.23.4 (see `engines` in `package.json`).

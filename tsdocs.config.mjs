@@ -18,4 +18,14 @@ export default {
   externalLinks: {
     "@telegram.ts/types": (name) => `https://core.telegram.org/bots/api#${name.toLowerCase()}`,
   },
+  // Packages rendered as local pages: every `import("@telegram.ts/types").X` links to its own page.
+  // The first existing folder is used; if none exists, links fall back to externalLinks.
+  packages: {
+    "@telegram.ts/types": {
+      input: ["../@tlegram.ts-types/src", "../@telegram.ts-types/src", "../types/src", "node_modules/@telegram.ts/types/src"],
+      folder: "telegram-types",
+      label: "Telegram Types",
+      sourceUrl: "https://github.com/telegramsjs/types/blob/main/src/{file}#L{line}",
+    },
+  },
 };
