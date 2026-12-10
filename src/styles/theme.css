@@ -221,6 +221,9 @@ header.header::after {
   background: color-mix(in srgb, var(--tsd-c1) 14%, transparent);
   color: var(--sl-color-white);
 }
+:root[data-mode="classic"] .hero .copy::before {
+  display: none;
+}
 .hero .tagline {
   font-size: clamp(1.05rem, 2vw, 1.3rem) !important;
   color: var(--sl-color-gray-2) !important;
