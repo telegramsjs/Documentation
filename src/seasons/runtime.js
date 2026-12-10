@@ -122,7 +122,12 @@
     return "high";
   }
 
+  function classic() {
+    return read("localStorage", "tsd:classic") === "on";
+  }
+
   function effectsEnabled() {
+    if (classic()) return false;
     var pref = read("localStorage", "tsd:fx");
     if (pref) return pref === "on";
     return perf() !== "low";
@@ -131,7 +136,7 @@
   function apply() {
     var c = current(),
       root = g.document.documentElement;
-    root.setAttribute("data-mode", c.id);
+    root.setAttribute("data-mode", classic() ? "classic" : c.id);
     root.setAttribute("data-perf", perf());
     root.setAttribute("data-fx", effectsEnabled() ? "on" : "off");
     return c;
@@ -150,6 +155,11 @@
       return apply();
     },
     perf: perf,
+    classic: classic,
+    setClassic: function (on) {
+      write("localStorage", "tsd:classic", on ? "on" : null);
+      return apply();
+    },
     setPerf: function (v) {
       write("sessionStorage", "tsd:perf-auto", null);
       write("localStorage", "tsd:perf", v === "auto" ? null : v);

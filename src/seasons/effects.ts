@@ -6,6 +6,8 @@ type Season = {
   choose(id: string): unknown;
   setEffects(on: boolean): unknown;
   setPerf(v: string): unknown;
+  classic(): boolean;
+  setClassic(on: boolean): unknown;
   read(kind: string, key: string): string | null;
   write(kind: string, key: string, v: string | null): void;
 };
@@ -20,6 +22,7 @@ declare global {
 const S = window.TSDSeason;
 const root = document.documentElement;
 const fxOn = () => root.dataset.fx === "on";
+const classic = () => root.dataset.mode === "classic";
 const isDark = () => root.dataset.theme !== "light";
 const today = () => new Date().toISOString().slice(0, 10);
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -466,6 +469,7 @@ function parrots() {
 
 let box: HTMLElement | null = null;
 function toast(text: string, o: { icon?: string; title?: string; bot?: boolean; key?: string; ms?: number } = {}) {
+  if (classic()) return;
   if (!box) {
     box = Object.assign(document.createElement("div"), { className: "tsd-toasts" });
     box.setAttribute("role", "status");
@@ -546,6 +550,7 @@ function startSeason(greeting: "auto" | "force" | "none" = "auto") {
   const { id, mode } = S.current();
   engine?.clear();
   document.querySelectorAll(".tsd-bug").forEach((b) => b.remove());
+  if (classic()) return void document.querySelectorAll(".tsd-egg, .tsd-toast").forEach((e) => e.remove());
   if (fxOn()) PRESETS[mode.fx]?.();
   if (greeting !== "none") greet(mode, greeting === "force");
   if (id === "easter") hideEgg();
@@ -624,7 +629,7 @@ const COMMANDS: Record<string, () => void> = {
 window.TSDFun = {
   commands: Object.keys(COMMANDS),
   run(cmd) {
-    const fn = COMMANDS[cmd.trim().toLowerCase()];
+    const fn = classic() ? undefined : COMMANDS[cmd.trim().toLowerCase()];
     fn?.();
     return !!fn;
   },
@@ -637,7 +642,7 @@ function keys() {
   let k = 0;
   let typed = "";
   addEventListener("keydown", (e) => {
-    if (typing(e.target) || document.querySelector("dialog[open]")) return;
+    if (classic() || typing(e.target) || document.querySelector("dialog[open]")) return;
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     k = key === konami[k] ? k + 1 : key === konami[0] ? 1 : 0;
     if (k === konami.length) ((k = 0), party());
@@ -653,6 +658,7 @@ function logo() {
   if (!el) return;
   let clicks: number[] = [];
   el.addEventListener("click", (e) => {
+    if (classic()) return;
     const now = Date.now();
     clicks = [...clicks.filter((t) => now - t < 1500), now];
     if (clicks.length > 1) e.preventDefault();
@@ -665,6 +671,7 @@ function logo() {
   });
   const hero = document.querySelector<HTMLElement>(".tsd-hero-logo");
   hero?.addEventListener("dblclick", () => {
+    if (classic()) return;
     hero.classList.add("tsd-fly");
     setTimeout(() => hero.classList.remove("tsd-fly"), 2600);
   });
@@ -678,6 +685,7 @@ function logo() {
   ];
   let i = 0;
   lost?.addEventListener("click", (e) => {
+    if (classic()) return;
     emojiBurst(["🪶", "🪶", "❓"], e.clientX, e.clientY, 10);
     toast(lines[i++ % lines.length], { icon: "🦜", title: "Lost parrot", key: "lost" });
   });
@@ -697,11 +705,13 @@ function nightOwl() {
 function menus() {
   const sync = () => {
     const { id, auto, chosen, mode } = S.current();
+    const off = classic();
     const set = (sel: string, text: string) => document.querySelectorAll(sel).forEach((e) => (e.textContent = text));
-    set("[data-tsd-emoji]", mode.emoji);
-    set("[data-tsd-label]", mode.label);
-    set("[data-tsd-greeting]", mode.greeting);
-    set("[data-tsd-hint]", mode.hint);
+    set("[data-tsd-emoji]", off ? "✨" : mode.emoji);
+    set("[data-tsd-label]", off ? "Classic" : mode.label);
+    set("[data-tsd-greeting]", off ? "Seasonal themes and events are turned off." : mode.greeting);
+    set("[data-tsd-hint]", off ? "" : mode.hint);
+    document.querySelectorAll<HTMLInputElement>("[data-tsd-season-toggle]").forEach((i) => (i.checked = !off));
     set("[data-tsd-auto]", `${S.MODES[auto].emoji} ${S.MODES[auto].label}`);
     document
       .querySelectorAll<HTMLElement>("[data-mode-choice]")
@@ -717,7 +727,7 @@ function menus() {
     const t = e.target as HTMLElement;
     const mode = t.closest<HTMLElement>("[data-mode-choice]");
     const perf = t.closest<HTMLElement>("[data-perf-choice]");
-    if (mode) S.choose(mode.dataset.modeChoice!);
+    if (mode) (S.setClassic(false), S.choose(mode.dataset.modeChoice!));
     else if (perf) (S.setPerf(perf.dataset.perfChoice!), engine?.resize());
     else return;
     startSeason(mode ? "force" : "none");
@@ -725,8 +735,9 @@ function menus() {
   });
   document.addEventListener("change", (e) => {
     const i = e.target as HTMLInputElement;
-    if (!i.matches("[data-tsd-fx-toggle]")) return;
-    S.setEffects(i.checked);
+    if (i.matches("[data-tsd-season-toggle]")) S.setClassic(!i.checked);
+    else if (i.matches("[data-tsd-fx-toggle]")) S.setEffects(i.checked);
+    else return;
     startSeason("none");
     emit();
   });

@@ -20,38 +20,48 @@ const id = `tsd-season-${Math.random().toString(36).slice(2, 8)}`;
     </div>
 
     <label class="tsd-switch">
-      <input type="checkbox" data-tsd-fx-toggle />
+      <input type="checkbox" data-tsd-season-toggle />
       <span class="tsd-switch-track" aria-hidden="true">
         <span></span>
       </span>
-      <span>Animated effects</span>
+      <span>Seasons &amp; events</span>
     </label>
 
-    <div class="tsd-quality" role="group" aria-label="Animation quality">
-      <span>Quality</span>
-      <button class="tsd-pill" type="button" data-perf-choice="auto">
-        Auto
-      </button>
-      <button class="tsd-pill" type="button" data-perf-choice="lite">
-        Lite
-      </button>
-      <button class="tsd-pill" type="button" data-perf-choice="full">
-        Full
-      </button>
-    </div>
+    <div class="tsd-season-rest">
+      <label class="tsd-switch">
+        <input type="checkbox" data-tsd-fx-toggle />
+        <span class="tsd-switch-track" aria-hidden="true">
+          <span></span>
+        </span>
+        <span>Animated effects</span>
+      </label>
 
-    <button type="button" class="tsd-season-auto" data-mode-choice="auto">
-      <span>📅 Follow the calendar</span>
-      <small data-tsd-auto></small>
-    </button>
-
-    <div class="tsd-season-grid" role="group" aria-label="Preview a season">
-      {MODES.map((m) => (
-        <button type="button" data-mode-choice={m.id} title={m.label}>
-          <span class="e">{m.emoji}</span>
-          <span class="l">{m.short}</span>
+      <div class="tsd-quality" role="group" aria-label="Animation quality">
+        <span>Quality</span>
+        <button class="tsd-pill" type="button" data-perf-choice="auto">
+          Auto
         </button>
-      ))}
+        <button class="tsd-pill" type="button" data-perf-choice="lite">
+          Lite
+        </button>
+        <button class="tsd-pill" type="button" data-perf-choice="full">
+          Full
+        </button>
+      </div>
+
+      <button type="button" class="tsd-season-auto" data-mode-choice="auto">
+        <span>📅 Follow the calendar</span>
+        <small data-tsd-auto></small>
+      </button>
+
+      <div class="tsd-season-grid" role="group" aria-label="Preview a season">
+        {MODES.map((m) => (
+          <button type="button" data-mode-choice={m.id} title={m.label}>
+            <span class="e">{m.emoji}</span>
+            <span class="l">{m.short}</span>
+          </button>
+        ))}
+      </div>
     </div>
     <p class="tsd-season-foot">
       Tip: add <code>?season=halloween</code> to any URL.
@@ -179,6 +189,13 @@ const id = `tsd-season-${Math.random().toString(36).slice(2, 8)}`;
   button[data-mode-choice][aria-pressed="true"] {
     border-color: var(--sl-color-accent);
     background: color-mix(in srgb, var(--sl-color-accent) 18%, transparent);
+  }
+  :global(:root[data-mode="classic"]) .tsd-season-rest {
+    opacity: 0.45;
+  }
+  :global(:root[data-mode="classic"]) .tsd-switch:has([data-tsd-fx-toggle]),
+  :global(:root[data-mode="classic"]) .tsd-quality {
+    pointer-events: none;
   }
   .tsd-quality {
     display: flex;
