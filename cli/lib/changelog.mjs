@@ -2,16 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SECTION_EMOJI = {
-  updates: "🔄",
-  features: "✨",
+  "updates": "🔄",
+  "features": "✨",
   "bug fixes": "🐛",
-  fixes: "🐛",
+  "fixes": "🐛",
   "breaking changes": "⚠️",
-  typings: "🧩",
-  refactor: "♻️",
-  performance: "⚡",
-  documentation: "📝",
-  deprecations: "🗑️",
+  "typings": "🧩",
+  "refactor": "♻️",
+  "performance": "⚡",
+  "documentation": "📝",
+  "deprecations": "🗑️",
 };
 
 const yamlStr = (s) => JSON.stringify(String(s));
@@ -51,7 +51,8 @@ export function renderChangelog(source, { link, packageName, githubUrl } = {}) {
         versions++;
         latest ??= { version: ver[1], date: ver[2] };
         out.push(`## ${ver[1]}`, "");
-        if (ver[2]) out.push(`<p class="tsd-changelog-date">${ver[2]}${versions === 1 ? ' <span class="tsd-badge">latest</span>' : ""}</p>`);
+        if (ver[2])
+          out.push(`<p class="tsd-changelog-date">${ver[2]}${versions === 1 ? ' <span class="tsd-badge">latest</span>' : ""}</p>`);
         continue;
       }
       const emoji = SECTION_EMOJI[text.toLowerCase()];
@@ -66,7 +67,10 @@ export function renderChangelog(source, { link, packageName, githubUrl } = {}) {
     ? `Release notes for ${packageName ?? "the library"} — latest ${latest.version}${latest.date ? ` (${latest.date})` : ""}.`
     : `Release notes for ${packageName ?? "the library"}.`;
   const intro = githubUrl ? `All notable changes to the library. Source: [CHANGELOG.md on GitHub](${githubUrl}).\n` : "";
-  const body = out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const body = out
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
   return `---\ntitle: Changelog\ndescription: ${yamlStr(description)}\neditUrl: false\n---\n\n${intro}\n${body}\n`;
 }
 

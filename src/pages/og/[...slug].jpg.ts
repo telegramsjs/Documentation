@@ -16,16 +16,18 @@ const MONO = "'JetBrains Mono Variable', 'JetBrains Mono', Consolas, 'DejaVu San
 const DEFAULT_DESCRIPTION = "A powerful library for interacting with the Telegram Bot API";
 
 const SECTIONS: Record<string, string> = {
-  classes: "Class",
-  interfaces: "Interface",
-  types: "Type",
-  enums: "Enum",
-  functions: "Function",
-  constants: "Constant",
-  namespaces: "Namespace",
-  telegram: "Telegram Bot API",
+  "classes": "Class",
+  "interfaces": "Interface",
+  "types": "Type",
+  "enums": "Enum",
+  "functions": "Function",
+  "constants": "Constant",
+  "namespaces": "Namespace",
+  "telegram": "Telegram Bot API",
   "telegram-types": "Telegram Types",
-  guides: "Guide",
+  "formatters": "Formatters",
+  "collection": "Collection",
+  "guides": "Guide",
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -53,6 +55,7 @@ function wrap(text: string, maxChars: number, maxLines: number): string[] {
 function sectionOf(id: string): string {
   const parts = id.split("/");
   if (parts[0] === "api") return parts.length <= 1 ? "API Reference" : `API Reference · ${SECTIONS[parts[1]] ?? parts[1]}`;
+  if (parts[0] === "packages") return parts.length <= 1 ? "Packages" : `Packages · ${SECTIONS[parts[1]] ?? parts[1]}`;
   return SECTIONS[parts[0]] ?? "Documentation";
 }
 
@@ -101,12 +104,14 @@ async function render(title: string, description: string, section: string): Prom
   const maxChars = Math.floor(1900 / titleSize);
   const titleLines =
     parts.length > 1 && title.length > maxChars
-      ? parts.reduce<string[]>((lines, part) => {
-          const last = lines[lines.length - 1];
-          if (last !== undefined && (last + part).length <= maxChars) lines[lines.length - 1] = last + part;
-          else lines.push(part);
-          return lines;
-        }, []).slice(0, 2)
+      ? parts
+          .reduce<string[]>((lines, part) => {
+            const last = lines[lines.length - 1];
+            if (last !== undefined && (last + part).length <= maxChars) lines[lines.length - 1] = last + part;
+            else lines.push(part);
+            return lines;
+          }, [])
+          .slice(0, 2)
       : wrap(title, maxChars, 2);
   const descLines = wrap(description, 52, 3);
   const titleTop = 290 - (titleLines.length - 1) * titleSize * 0.5;
@@ -142,10 +147,6 @@ export const getStaticPaths = (async () => {
 export const GET: APIRoute = async ({ props }) => {
   const { id, title, description } = props as { id: string; title: string; description: string };
   const home = !id || id === "index";
-  const jpg = await render(
-    home ? "Telegramsjs" : title,
-    description || DEFAULT_DESCRIPTION,
-    home ? "Documentation" : sectionOf(id),
-  );
+  const jpg = await render(home ? "Telegramsjs" : title, description || DEFAULT_DESCRIPTION, home ? "Documentation" : sectionOf(id));
   return new Response(new Uint8Array(jpg), { headers: { "Content-Type": "image/jpeg" } });
 };

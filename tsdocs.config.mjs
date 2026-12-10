@@ -18,14 +18,29 @@ export default {
   externalLinks: {
     "@telegram.ts/types": (name) => `https://core.telegram.org/bots/api#${name.toLowerCase()}`,
   },
-  // Packages rendered as local pages: every `import("@telegram.ts/types").X` links to its own page.
+  // Packages rendered as local pages: every `import("@telegram.ts/…").X` links to its own page.
+  // A folder may hold .d.ts files or TypeScript sources (declarations are emitted in memory).
   // The first existing folder is used; if none exists, links fall back to externalLinks.
+  // Sidebar: typings/telegram/* (Telegram Bot API) and @telegram.ts/types together in a "Telegram" section.
+  sidebarSections: [{ label: "Telegram", api: ["telegram"], packages: ["@telegram.ts/types"] }],
   packages: {
     "@telegram.ts/types": {
       input: ["../@tlegram.ts-types/src", "../@telegram.ts-types/src", "../types/src", "node_modules/@telegram.ts/types/src"],
       folder: "telegram-types",
       label: "Telegram Types",
       sourceUrl: "https://github.com/telegramsjs/types/blob/main/src/{file}#L{line}",
+    },
+    "@telegram.ts/formatters": {
+      input: ["../@telegram.ts-formatters/src", "../formatters/src", "node_modules/@telegram.ts/formatters/dist"],
+      folder: "formatters",
+      label: "Formatters",
+      sourceUrl: "https://github.com/telegramsjs/formatters/blob/main/src/{file}#L{line}",
+    },
+    "@telegram.ts/collection": {
+      input: ["../@telegram.ts-collection/src", "../collection/src", "node_modules/@telegram.ts/collection/dist"],
+      folder: "collection",
+      label: "Collection",
+      sourceUrl: "https://github.com/telegramsjs/collection/blob/main/src/{file}#L{line}",
     },
   },
 };

@@ -1,3 +1,4 @@
+import path from "node:path";
 import { KIND_ORDER, KIND_FOLDERS, baseName, ctxFor } from "./model.mjs";
 
 const escHtml = (s) =>
@@ -211,7 +212,7 @@ const tsBlock = (s) => "```ts\n" + cleanCode(s) + "\n```";
 
 function sourceLink(config, decl, line, L) {
   const template = decl.package ? config.packages?.[decl.package]?.sourceUrl : config.sourceUrl;
-  if (!template) return "";
+  if (!template || decl.noSource) return "";
   const file = decl.srcFile ?? decl.file;
   const url = template.replace("{file}", file).replace("{line}", String(line));
   return `<a class="tsd-src" href="${escAttr(url)}" target="_blank" rel="noopener" title="${escAttr(L.source)}">${escHtml(file)}:${line}</a>`;
@@ -376,6 +377,20 @@ export function renderPage(page, index, config, L) {
   out.push(`<p class="tsd-meta">${kindBadges.join(" ")}</p>`);
 
   if (summary) out.push(renderDocText(summary, ctx, resolver));
+  else {
+    const members = namespaceMembers(decl, index);
+    if (members) {
+      out.push(`Namespace object with everything exported from \`${members.from}\`:`);
+      out.push(
+        members.pages
+          .map((p) => {
+            const doc = firstSentence(p.decl.doc?.summary ?? "");
+            return `- [\`${p.decl.name}\`](${p.href})${doc ? " — " + escapeOutsideCode(doc) : ""}`;
+          })
+          .join("\n"),
+      );
+    }
+  }
 
   if (decl.kind === "class" || decl.kind === "interface") {
     out.push(tsBlock(decl.header));
@@ -411,7 +426,8 @@ export function renderPage(page, index, config, L) {
     for (const sig of decl.signatures) out.push(renderSignature(sig, ctx, resolver, L, { showDoc: decl.signatures.length > 1 }));
   }
 
-  const tags = renderTags(decl.doc, ctx, resolver, L);
+  // A function's tags (examples, @deprecated…) are already rendered with its signatures.
+  const tags = decl.kind === "function" ? "" : renderTags(decl.doc, ctx, resolver, L);
   if (tags) out.push(tags);
 
   if (decl.kind === "enum" && decl.members.length) {
@@ -457,10 +473,10 @@ export function renderPage(page, index, config, L) {
   return out.filter(Boolean).join("\n\n") + "\n";
 }
 
-function groupSections(index, config, L) {
+function groupSections(pages, config, L) {
   const core = new Map();
   const subs = new Map();
-  for (const p of index.pages) {
+  for (const p of pages) {
     if (!p.group.top) {
       if (!core.has(p.decl.kind)) core.set(p.decl.kind, []);
       core.get(p.decl.kind).push(p);
@@ -471,7 +487,6 @@ function groupSections(index, config, L) {
       m.get(p.group.folder).pages.push(p);
     }
   }
-  const sortPages = (arr) => arr.sort((a, b) => a.decl.name.localeCompare(b.decl.name, "en"));
   const sections = [];
   for (const kind of KIND_ORDER) {
     if (!core.has(kind)) continue;
@@ -489,6 +504,8 @@ function groupSections(index, config, L) {
   return sections;
 }
 
+const sortPages = (arr) => arr.sort((a, b) => a.decl.name.localeCompare(b.decl.name, "en"));
+
 function folderIndex(section, index, config, L, parentLabel) {
   return (
     frontmatter({
@@ -500,45 +517,242 @@ function folderIndex(section, index, config, L, parentLabel) {
   );
 }
 
-export function renderIndexes(index, config, L, meta) {
-  const sections = groupSections(index, config, L);
+/** Pages of the packages (@telegram.ts/types, formatters, collection…), grouped per package and per file. */
+function packageSections(index, packages) {
+  return packages
+    .map((pkg) => {
+      const pages = index.pages.filter((p) => p.decl.package === pkg.name);
+      const folders = new Map();
+      for (const p of pages) {
+        if (!folders.has(p.group.folder)) folders.set(p.group.folder, { file: p.group.file, pages: [] });
+        folders.get(p.group.folder).pages.push(p);
+      }
+      const children = [...folders.entries()]
+        .sort((a, b) => a[1].file.localeCompare(b[1].file))
+        .map(([folder, { file, pages }]) => ({ label: file, folder, pages: sortPages(pages) }));
+      return { pkg, pages, children, single: children.length === 1 && children[0].folder === pkg.folder };
+    })
+    .filter((s) => s.pages.length);
+}
+
+const kindSummary = (pages, L) => {
+  const kinds = {};
+  for (const p of pages) kinds[p.decl.kind] = (kinds[p.decl.kind] ?? 0) + 1;
+  return KIND_ORDER.filter((k) => kinds[k])
+    .map((k) => `${kinds[k]} ${(kinds[k] === 1 ? L.kinds[k][0] : L.kinds[k][1]).toLowerCase()}`)
+    .join(", ");
+};
+
+/** /packages/<folder>/ — what the package is, how to install it, and its sections. */
+function packageIndex(s, config, L, base) {
+  const { pkg } = s;
+  const head = frontmatter({
+    title: pkg.label,
+    description: pkg.description || `${pkg.name} — ${s.pages.length} declarations`,
+    editUrl: false,
+    tableOfContents: false,
+  });
+  const out = [
+    `import { LinkCard, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";`,
+    s.single ? `import CategoryBoard from "@components/CategoryBoard.astro";` : "",
+    "",
+    `<p class="tsd-meta"><span class="tsd-badge tsd-badge-package">${escHtml(pkg.name)}</span>${
+      pkg.version ? ` <span class="tsd-badge">v${escHtml(pkg.version)}</span>` : ""
+    } <a class="tsd-src tsd-ext" href="https://www.npmjs.com/package/${pkg.name}" target="_blank" rel="noopener">npm ↗</a></p>`,
+    "",
+    pkg.description ? escapeOutsideCode(pkg.description) + "\n" : "",
+    `<Tabs syncKey="pkg">`,
+    ...[
+      ["npm", "seti:npm", `npm install ${pkg.name}`],
+      ["pnpm", "pnpm", `pnpm add ${pkg.name}`],
+      ["yarn", "seti:yarn", `yarn add ${pkg.name}`],
+    ].map(([label, icon, cmd]) => `  <TabItem label="${label}" icon="${icon}">\n    \`\`\`sh\n    ${cmd}\n    \`\`\`\n  </TabItem>`),
+    `</Tabs>`,
+    "",
+    `**${kindSummary(s.pages, L)}**`,
+    "",
+  ];
+  if (s.single) out.push(`<CategoryBoard folder=${JSON.stringify(s.children[0].folder)} />`);
+  else {
+    out.push(`## Sections`, "", `<CardGrid>`);
+    for (const c of s.children) {
+      const sample = c.pages
+        .slice(0, 4)
+        .map((p) => p.decl.name)
+        .join(", ");
+      out.push(
+        `  <LinkCard title=${JSON.stringify(c.label)} description=${JSON.stringify(
+          `${kindSummary(c.pages, L)}${sample ? ` — ${sample}${c.pages.length > 4 ? "…" : ""}` : ""}`,
+        )} href=${JSON.stringify(`${base}${config.packagesBasePath}/${c.folder}/`)} />`,
+      );
+    }
+    out.push(`</CardGrid>`);
+  }
+  return head + out.filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n") + "\n";
+}
+
+/** /packages/ — the list of packages. */
+function packagesOverview(pkgSections, config, L, base) {
+  return (
+    frontmatter({
+      title: L.packages,
+      description: "Companion libraries of telegramsjs: Bot API types, text formatters and the Collection class.",
+      editUrl: false,
+      tableOfContents: false,
+    }) +
+    `import { LinkCard, CardGrid } from "@astrojs/starlight/components";\n\n` +
+    `Besides the main library, telegramsjs is built on a few standalone packages. ` +
+    `You can use them on their own, and every type they export has its own page here.\n\n` +
+    `<CardGrid>\n` +
+    pkgSections
+      .map(
+        (s) =>
+          `  <LinkCard title=${JSON.stringify(s.pkg.label)} description=${JSON.stringify(
+            `${s.pkg.name}${s.pkg.version ? ` v${s.pkg.version}` : ""} — ${s.pkg.description || kindSummary(s.pages, L)}`,
+          )} href=${JSON.stringify(`${base}${config.packagesBasePath}/${s.pkg.folder}/`)} />`,
+      )
+      .join("\n") +
+    `\n</CardGrid>\n`
+  );
+}
+
+const oneLine = (s, max = 96) => {
+  const t = cleanCode(s)
+    .replace(/\s+/g, " ")
+    .replace(/^(export\s+)?(declare\s+)?/, "")
+    .replace(/;\s*$/, "")
+    .trim();
+  return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t;
+};
+const listNames = (names, max = 5) => names.slice(0, max).join(", ") + (names.length > max ? ", …" : "");
+
+/** A one-line signature for a declaration without JSDoc. */
+function shortSignature(decl) {
+  switch (decl.kind) {
+    case "function": {
+      const s = decl.signatures[0];
+      const params = s.params.map((p) => `${p.rest ? "..." : ""}${p.name}${p.optional ? "?" : ""}: ${p.type}`).join(", ");
+      return oneLine(`${decl.name.split(".").pop()}${s.typeParams}(${params}): ${s.returns || "void"}`);
+    }
+    case "variable":
+    case "type":
+      return oneLine(decl.text);
+    case "class":
+    case "interface": {
+      if (decl.heritage?.extends.length || decl.heritage?.implements.length) return oneLine(decl.header);
+      const names = (decl.members ?? []).filter((m) => m.kind !== "constructor" && m.kind !== "index").map((m) => m.name);
+      return names.length ? `{ ${listNames(names)} }` : oneLine(decl.header);
+    }
+    case "enum":
+      return `{ ${listNames(decl.members.map((m) => m.name))} }`;
+    case "namespace":
+      return `{ ${listNames(decl.children.map((c) => c.name.split(".").pop()))} }`;
+    default:
+      return "";
+  }
+}
+
+/** `const html: typeof htmlFormatters` where htmlFormatters is `import * as … from "./html"` → what the module holds. */
+function namespaceMembers(decl, index) {
+  if (decl.kind !== "variable") return null;
+  const m = /^typeof\s+([A-Za-z_$][\w$]*)$/.exec((decl.type ?? "").trim());
+  const imp = m && index.imports?.[decl.file]?.[m[1]];
+  if (!imp || imp.name !== "*" || !imp.from.startsWith(".")) return null;
+  const dir = path.posix
+    .normalize(path.posix.join(path.posix.dirname(decl.file), imp.from))
+    .replace(/\.d\.[mc]?ts$|\.[mc]?js$|\.[mc]?ts$/, "")
+    .replace(/\/index$/, "");
+  const pages = index.pages
+    .filter((p) => p.decl.file.replace(/\.d\.[mc]?ts$/, "") === dir && p.decl.exported && !p.decl.namespace)
+    .sort((a, b) => a.decl.name.localeCompare(b.decl.name, "en"));
+  return pages.length ? { from: imp.from.replace(/^\.\//, ""), pages } : null;
+}
+
+function autoSummary(page, index) {
+  const found = namespaceMembers(page.decl, index);
+  if (!found) return undefined;
+  const members = found.pages;
+  const kinds = {};
+  for (const p of members) kinds[p.decl.kind] = (kinds[p.decl.kind] ?? 0) + 1;
+  const what = Object.entries(kinds)
+    .map(([k, n]) => `${n} ${k === "function" ? (n === 1 ? "function" : "functions") : k + (n === 1 ? "" : "s")}`)
+    .join(", ");
+  return `Namespace object of ${found.from}: ${what} — ${listNames(members.map((p) => p.decl.name))}`;
+}
+
+export function renderIndexes(index, config, L, meta, packages = []) {
+  const corePages = index.pages.filter((p) => !p.decl.package);
+  const sections = groupSections(corePages, config, L);
+  const pkgSections = packageSections(index, packages);
   const files = [];
   const base = index.base;
 
+  const cardOf = (c, href) => {
+    const kinds = {};
+    for (const p of c.pages) kinds[p.decl.kind] = (kinds[p.decl.kind] ?? 0) + 1;
+    const featured = [...c.pages].sort((a, b) => (b.decl.members?.length ?? 0) - (a.decl.members?.length ?? 0)).slice(0, 5);
+    return {
+      label: c.label,
+      parent: c.parent,
+      top: c.top,
+      kind: c.kind,
+      pkg: c.pkg,
+      folder: c.folder,
+      href,
+      count: c.pages.length,
+      kinds,
+      sample: featured.map((p) => ({ n: p.decl.name, h: p.href, k: p.decl.kind })),
+    };
+  };
+
   const kinds = {};
-  for (const p of index.pages) kinds[p.decl.kind] = (kinds[p.decl.kind] ?? 0) + 1;
+  for (const p of corePages) kinds[p.decl.kind] = (kinds[p.decl.kind] ?? 0) + 1;
   const cards = [];
   for (const s of sections) {
     const list = s.children
       ? s.children.map((c) => ({ label: c.label, parent: s.label, top: s.top, folder: c.folder, pages: c.pages }))
       : [{ label: s.label, folder: s.folder, pages: s.pages, kind: s.pages[0]?.decl.kind }];
-    for (const c of list) {
-      const kinds = {};
-      for (const p of c.pages) kinds[p.decl.kind] = (kinds[p.decl.kind] ?? 0) + 1;
-      const featured = [...c.pages].sort((a, b) => (b.decl.members?.length ?? 0) - (a.decl.members?.length ?? 0)).slice(0, 5);
-      cards.push({
-        label: c.label,
-        parent: c.parent,
-        top: c.top,
-        kind: c.kind,
-        folder: c.folder,
-        href: `${base}${config.basePath}/${c.folder}/`,
-        count: c.pages.length,
-        kinds,
-        sample: featured.map((p) => ({ n: p.decl.name, h: p.href, k: p.decl.kind })),
-      });
+    for (const c of list) cards.push(cardOf(c, `${base}${config.basePath}/${c.folder}/`));
+  }
+  // Package folders get cards too (CategoryBoard looks them up), marked with `pkg` so the API page skips them.
+  for (const s of pkgSections) {
+    for (const c of s.children) {
+      cards.push(
+        cardOf(
+          {
+            label: s.single ? s.pkg.label : c.label,
+            parent: s.pkg.label,
+            top: s.pkg.folder,
+            pkg: s.pkg.name,
+            folder: c.folder,
+            pages: c.pages,
+          },
+          `${base}${config.packagesBasePath}/${c.folder}/`,
+        ),
+      );
     }
   }
-  const groupLabel = (p) => (p.group.top ? `${config.groupLabels?.[p.group.top] ?? p.group.top} › ${p.group.file}` : "Library");
+
+  const groupLabel = (p) => {
+    if (p.decl.package) {
+      const label = config.groupLabels?.[p.group.top] ?? p.group.top;
+      return p.group.folder === p.group.top ? label : `${label} › ${p.group.file}`;
+    }
+    return p.group.top ? `${config.groupLabels?.[p.group.top] ?? p.group.top} › ${p.group.file}` : "Library";
+  };
   const explorer = index.pages
     .map((p) => ({
       n: p.decl.name,
       k: p.decl.kind,
       h: p.href,
       d: firstSentence(p.decl.doc?.summary ?? ""),
+      // No JSDoc: a generated hint (`a`) and a one-line signature (`s`) so the card is not empty.
+      a: p.decl.doc?.summary ? undefined : autoSummary(p, index),
+      s: p.decl.doc?.summary ? undefined : shortSignature(p.decl),
       g: groupLabel(p),
       f: p.group.folder,
       m: (p.decl.members ?? []).length,
+      pkg: p.decl.package,
       dep: p.decl.doc?.tags.some((t) => t.tag === "deprecated") || undefined,
       int: (!p.decl.exported && !p.decl.namespace) || undefined,
     }))
@@ -548,14 +762,22 @@ export function renderIndexes(index, config, L, meta) {
     version: meta.version,
     files: meta.fileCount,
     date: meta.date,
-    total: index.pages.length,
-    members: index.pages.reduce((n, p) => n + (p.decl.members ?? []).length, 0),
+    total: corePages.length,
+    members: corePages.reduce((n, p) => n + (p.decl.members ?? []).length, 0),
     kinds,
     kindLabels: Object.fromEntries(KIND_ORDER.map((k) => [k, L.kinds[k]])),
     sections: cards,
+    packages: pkgSections.map((s) => ({
+      name: s.pkg.name,
+      label: s.pkg.label,
+      version: s.pkg.version,
+      href: `${base}${config.packagesBasePath}/${s.pkg.folder}/`,
+      count: s.pages.length,
+    })),
     labels: { apiReference: L.apiReference, generatedFrom: L.generatedFrom(meta.fileCount, meta.date) },
   };
   files.push({
+    root: "api",
     rel: "index.mdx",
     content:
       frontmatter({
@@ -568,8 +790,19 @@ export function renderIndexes(index, config, L, meta) {
 
   for (const s of sections) {
     if (s.children)
-      for (const c of s.children) files.push({ rel: `${c.folder}/index.mdx`, content: folderIndex(c, index, config, L, s.label) });
-    else files.push({ rel: `${s.folder}/index.mdx`, content: folderIndex(s, index, config, L) });
+      for (const c of s.children)
+        files.push({ root: "api", rel: `${c.folder}/index.mdx`, content: folderIndex(c, index, config, L, s.label) });
+    else files.push({ root: "api", rel: `${s.folder}/index.mdx`, content: folderIndex(s, index, config, L) });
+  }
+
+  if (pkgSections.length) {
+    files.push({ root: "packages", rel: "index.mdx", content: packagesOverview(pkgSections, config, L, base) });
+    for (const s of pkgSections) {
+      files.push({ root: "packages", rel: `${s.pkg.folder}/index.mdx`, content: packageIndex(s, config, L, base) });
+      if (s.single) continue;
+      for (const c of s.children)
+        files.push({ root: "packages", rel: `${c.folder}/index.mdx`, content: folderIndex(c, index, config, L, s.pkg.label) });
+    }
   }
 
   const badgeFor = (p) => {
@@ -583,21 +816,59 @@ export function renderIndexes(index, config, L, meta) {
     if (b) item.badge = b;
     return item;
   };
-  const group = (label, folder, pages) => ({
+  const overview = (slug) => ({ label: L.overview, slug, attrs: { "data-overview": "" } });
+  const group = (label, slug, pages) => ({
     label,
     collapsed: config.collapsed,
-    items: [{ label: L.overview, slug: `${config.basePath}/${folder}`, attrs: { "data-overview": "" } }, ...pages.map(linkItem)],
+    items: [overview(slug), ...pages.map(linkItem)],
   });
+  // Sidebar groups, keyed so that config.sidebarSections can move some of them into their own section.
+  const apiGroups = sections.map((s) => ({
+    key: s.top ?? s.folder,
+    item: s.children
+      ? {
+          label: s.label,
+          collapsed: config.collapsed,
+          items: s.children.map((c) => group(c.label, `${config.basePath}/${c.folder}`, c.pages)),
+        }
+      : group(s.label, `${config.basePath}/${s.folder}`, s.pages),
+  }));
+  const pkgGroups = pkgSections.map((s) => ({
+    key: s.pkg.name,
+    item: s.single
+      ? group(s.pkg.label, `${config.packagesBasePath}/${s.pkg.folder}`, s.children[0].pages)
+      : {
+          label: s.pkg.label,
+          collapsed: config.collapsed,
+          items: [
+            overview(`${config.packagesBasePath}/${s.pkg.folder}`),
+            ...s.children.map((c) => group(c.label, `${config.packagesBasePath}/${c.folder}`, c.pages)),
+          ],
+        },
+  }));
+  // e.g. { label: "Telegram", api: ["telegram"], packages: ["@telegram.ts/types"] }:
+  // typings/telegram/* and @telegram.ts/types together, out of API Reference and Packages.
+  const custom = [];
+  for (const sec of config.sidebarSections ?? []) {
+    const take = (list, keys) => {
+      const out = [];
+      for (const key of keys ?? []) {
+        const i = list.findIndex((g) => g.key === key);
+        if (i >= 0) out.push(...list.splice(i, 1).map((g) => g.item));
+      }
+      return out;
+    };
+    const items = [...take(apiGroups, sec.api), ...take(pkgGroups, sec.packages)];
+    if (items.length) custom.push({ label: sec.label, items });
+  }
   const sidebar = {
     label: L.apiReference,
-    items: [
-      { label: L.overview, slug: config.basePath, attrs: { "data-overview": "" } },
-      ...sections.map((s) =>
-        s.children
-          ? { label: s.label, collapsed: config.collapsed, items: s.children.map((c) => group(c.label, c.folder, c.pages)) }
-          : group(s.label, s.folder, s.pages),
-      ),
-    ],
+    items: [overview(config.basePath), ...apiGroups.map((g) => g.item)],
   };
-  return { files, sidebar, stats, explorer };
+  // Custom sections go after API Reference; Packages has its own file (it is placed right after Guide).
+  const extraSidebar = custom;
+  const packagesSidebar = pkgGroups.length
+    ? { label: L.packages, items: [overview(config.packagesBasePath), ...pkgGroups.map((g) => g.item)] }
+    : null;
+  return { files, sidebar, extraSidebar, packagesSidebar, stats, explorer };
 }

@@ -3,9 +3,15 @@ export interface Item {
   k: string;
   h: string;
   d: string;
+  /** Generated hint when there is no JSDoc (e.g. what a namespace object holds). */
+  a?: string;
+  /** One-line signature, shown when there is no description. */
+  s?: string;
   g: string;
   f: string;
   m: number;
+  /** npm name when the page belongs to a companion package (shown under /packages/). */
+  pkg?: string;
   dep?: boolean;
   int?: boolean;
 }
@@ -15,6 +21,7 @@ export interface Section {
   parent?: string;
   top?: string;
   kind?: string;
+  pkg?: string;
   folder: string;
   href: string;
   count: number;
@@ -31,6 +38,7 @@ export interface Stats {
   kinds: Record<string, number>;
   kindLabels: Record<string, [string, string]>;
   sections: Section[];
+  packages?: { name: string; label: string; version?: string; href: string; count: number }[];
   labels: { generatedFrom?: string };
 }
 

@@ -22,6 +22,11 @@ const DEFAULTS = {
   changelog: [],
   changelogPage: "changelog.md",
   changelogUrl: "https://github.com/Telegramsjs/telegramsjs/blob/main/CHANGELOG.md",
+  // Package pages: /packages/… (a separate "Packages" sidebar section, next to Guide and API Reference).
+  packagesBasePath: "packages",
+  packagesOutDir: "src/content/docs/packages",
+  // Sidebar sections of their own, taken out of API Reference (`api`: typings sub-folders) and Packages (`packages`).
+  sidebarSections: [{ label: "Telegram", api: ["telegram"], packages: ["@telegram.ts/types"] }],
   // Dependencies whose .d.ts files are rendered as local pages: `import("pkg").X` links there.
   packages: {
     "@telegram.ts/types": {
@@ -29,6 +34,18 @@ const DEFAULTS = {
       folder: "telegram-types",
       label: "Telegram Types",
       sourceUrl: "https://github.com/telegramsjs/types/blob/main/src/{file}#L{line}",
+    },
+    "@telegram.ts/formatters": {
+      input: ["../@telegram.ts-formatters/src", "../formatters/src", "node_modules/@telegram.ts/formatters/dist"],
+      folder: "formatters",
+      label: "Formatters",
+      sourceUrl: "https://github.com/telegramsjs/formatters/blob/main/src/{file}#L{line}",
+    },
+    "@telegram.ts/collection": {
+      input: ["../@telegram.ts-collection/src", "../collection/src", "node_modules/@telegram.ts/collection/dist"],
+      folder: "collection",
+      label: "Collection",
+      sourceUrl: "https://github.com/telegramsjs/collection/blob/main/src/{file}#L{line}",
     },
   },
 };
@@ -86,8 +103,34 @@ export function resolvePackages(config) {
       .map((c) => path.resolve(config.cwd, c))
       .find((abs) => fs.existsSync(abs) && fs.statSync(abs).isDirectory());
     if (!dir) continue;
-    const folder = pkg.folder ?? name.replace(/^@/, "").replace(/[^A-Za-z0-9]+/g, "-").toLowerCase();
-    out.push({ name, dir, folder, label: pkg.label ?? name, sourceUrl: pkg.sourceUrl });
+    const folder =
+      pkg.folder ??
+      name
+        .replace(/^@/, "")
+        .replace(/[^A-Za-z0-9]+/g, "-")
+        .toLowerCase();
+    const info = readPackageJson(dir);
+    out.push({
+      name,
+      dir,
+      folder,
+      label: pkg.label ?? name,
+      sourceUrl: pkg.sourceUrl,
+      version: info.version,
+      description: pkg.description ?? info.description,
+    });
   }
   return out;
+}
+
+/** package.json of a package folder (src/ or dist/ sits next to it). */
+function readPackageJson(dir) {
+  for (const d of [dir, path.dirname(dir)]) {
+    const file = path.join(d, "package.json");
+    if (!fs.existsSync(file)) continue;
+    try {
+      return JSON.parse(fs.readFileSync(file, "utf8"));
+    } catch {}
+  }
+  return {};
 }

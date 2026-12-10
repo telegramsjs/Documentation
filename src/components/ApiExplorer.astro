@@ -1,5 +1,5 @@
 ---
-import { stats, items, KINDS, kindName } from "../lib/data";
+import { stats, items as all, KINDS, kindName } from "../lib/data";
 import KindIcon from "./KindIcon.astro";
 import SearchField from "./SearchField.astro";
 import SectionBoard from "./SectionBoard.astro";
@@ -12,6 +12,8 @@ const cells = [
   ...KINDS.slice(0, 3).map((k) => ({ value: stats.kinds[k], label: kindName(k, true).toLowerCase() })),
   ...(stats.version ? [{ value: `v${stats.version}`, label: stats.packageName ?? "" }] : []),
 ];
+// The API page covers telegramsjs itself; companion packages have their own section (/packages/).
+const items = all.filter((i) => !i.pkg);
 const origin = (g: string) => (g === "Library" ? "lib" : "tg");
 ---
 
@@ -53,7 +55,7 @@ const origin = (g: string) => (g === "Library" ? "lib" : "tg");
               {i.dep && <em class="tsd-flag dep">deprecated</em>}
               {i.int && <em class="tsd-flag">internal</em>}
             </b>
-            <small>{i.d || `${kindName(i.k)} · ${i.g}`}</small>
+            <small>{i.d || i.a || i.s || `${kindName(i.k)} · ${i.g}`}</small>
           </span>
           {i.m > 0 && <i>{i.m}</i>}
         </a>

@@ -25,6 +25,17 @@ const fileStem = (rel) => rel.replace(/\.d\.(ts|mts|cts)$/, "");
 
 function groupOf(decl) {
   const stem = fileStem(decl.file);
+  if (decl.package) {
+    const parts = stem.split("/");
+    // A one-file package (collection) has no per-file level: /packages/collection/<page>.
+    return {
+      id: "pkg:" + stem,
+      // An `index.ts` file would become …/index/, which Starlight serves as the parent folder: call it exports.
+      folder: decl.pkgSingle ? kebab(parts[0]) : parts.map((x, i) => (i > 0 && kebab(x) === "index" ? "exports" : kebab(x))).join("/"),
+      top: parts[0],
+      file: parts[parts.length - 1],
+    };
+  }
   if (!stem.includes("/")) return { id: "core:" + decl.kind, folder: KIND_FOLDERS[decl.kind], kind: decl.kind, top: null };
   const parts = stem.split("/");
   return {
@@ -93,17 +104,20 @@ export function buildIndex(project, config, L) {
   for (const decl of declarations) {
     const group = groupOf(decl);
     let stem = kebab(decl.name) || "unnamed";
+    const root = decl.package ? "packages" : "api";
+    const taken = (r) => usedSlugs.has(root + ":" + r);
     let rel = `${group.folder}/${stem}`;
-    if (usedSlugs.has(rel)) {
+    if (taken(rel)) {
       rel = `${group.folder}/${stem}-${decl.kind}`;
       let i = 2;
-      while (usedSlugs.has(rel)) rel = `${group.folder}/${stem}-${i++}`;
+      while (taken(rel)) rel = `${group.folder}/${stem}-${i++}`;
     }
-    usedSlugs.add(rel);
-    const slug = `${config.basePath}/${rel}`;
+    usedSlugs.add(root + ":" + rel);
+    const slug = `${decl.package ? config.packagesBasePath : config.basePath}/${rel}`;
     const page = {
       decl,
       group,
+      root,
       rel,
       slug,
       href: `${base}${slug}/`,
@@ -138,7 +152,7 @@ export function buildIndex(project, config, L) {
     }
   }
 
-  return { pages, byName, resolver, base };
+  return { pages, byName, resolver, base, imports: project.imports };
 }
 
 export const baseName = (typeText) => typeText.replace(/<[\s\S]*$/, "").trim();
@@ -185,7 +199,8 @@ function createResolver({ byName, imports, config, packages }) {
     if (imp) {
       if (!imp.from.startsWith(".")) {
         if (!packages.has(imp.from)) return null;
-        const realName = imp.name === "*" ? name.split(".").slice(1).join(".") : imp.name === "default" ? name : name.replace(first, imp.name);
+        const realName =
+          imp.name === "*" ? name.split(".").slice(1).join(".") : imp.name === "default" ? name : name.replace(first, imp.name);
         return realName ? pick(byName.get(realName), ctx, { ...opts, package: imp.from }) : null;
       }
       const dir = path.posix

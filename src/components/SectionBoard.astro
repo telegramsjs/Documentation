@@ -2,8 +2,8 @@
 import { stats, KIND_BLURB } from "../lib/data";
 import KindIcon from "./KindIcon.astro";
 
-const lib = stats.sections.filter((s) => !s.top);
-const tg = stats.sections.filter((s) => s.top);
+const lib = stats.sections.filter((s) => !s.top && !s.pkg);
+const tg = stats.sections.filter((s) => s.top && !s.pkg);
 const tgTotal = tg.reduce((n, s) => n + s.count, 0);
 const max = Math.max(1, ...lib.map((s) => s.count));
 const tgMax = Math.max(1, ...tg.map((s) => s.count));

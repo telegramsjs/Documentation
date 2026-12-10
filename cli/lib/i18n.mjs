@@ -1,5 +1,6 @@
 const en = {
   apiReference: "API Reference",
+  packages: "Packages",
   overview: "Overview",
   kinds: {
     class: ["Class", "Classes"],
@@ -48,6 +49,7 @@ const en = {
 const ru = {
   ...en,
   apiReference: "Справочник API",
+  packages: "Пакеты",
   overview: "Обзор",
   kinds: {
     class: ["Класс", "Классы"],
@@ -92,6 +94,7 @@ const ru = {
 const uk = {
   ...ru,
   apiReference: "Довідник API",
+  packages: "Пакети",
   overview: "Огляд",
   kinds: {
     class: ["Клас", "Класи"],

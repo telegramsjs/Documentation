@@ -25,11 +25,16 @@ const letterOf = (n: string) => (/[a-z]/i.test(n[0]) ? n[0].toUpperCase() : "#")
 const letters = [...new Set(items.map((i) => letterOf(i.n)))];
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
-const tagline = mainKind
-  ? KIND_BLURB[mainKind]
-  : section.parent
-    ? `Raw ${section.parent} objects from ${section.label}.d.ts — exactly as Telegram defines them.`
-    : "";
+const pkgInfo = section.pkg ? stats.packages?.find((p) => p.name === section.pkg) : undefined;
+const tagline = section.pkg
+  ? section.label === pkgInfo?.label
+    ? `Everything ${section.pkg} exports.`
+    : `Everything ${section.pkg} exports from ${section.label}.`
+  : mainKind
+    ? KIND_BLURB[mainKind]
+    : section.parent
+      ? `Raw ${section.parent} objects from ${section.label}.d.ts — exactly as Telegram defines them.`
+      : "";
 ---
 
 <div class="tsd-cat not-content" data-cat>
@@ -115,7 +120,13 @@ const tagline = mainKind
                   <span class="tsd-cat-name">{i.n}</span>
                   {i.dep && <em class="tsd-flag dep">deprecated</em>}
                   {i.int && <em class="tsd-flag">internal</em>}
-                  {i.d && <span class="tsd-cat-desc">{i.d}</span>}
+                  {i.d ? (
+                    <span class="tsd-cat-desc">{i.d}</span>
+                  ) : i.a ? (
+                    <span class="tsd-cat-desc tsd-cat-auto">{i.a}</span>
+                  ) : (
+                    i.s && <code class="tsd-cat-sig">{i.s}</code>
+                  )}
                   <span class="tsd-cat-meta">
                     {i.m > 0 && (
                       <span class="tsd-cat-members">
@@ -507,6 +518,22 @@ const tagline = mainKind
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .tsd-cat-auto {
+    font-style: italic;
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-cat-sig {
+    grid-column: 1 / -1;
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: var(--sl-color-gray-3);
+    background: transparent;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .tsd-cat-meta {
     grid-column: 1 / -1;

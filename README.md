@@ -7,7 +7,9 @@ The API reference is **generated automatically** from the library's `typings/` f
 telegramsjs/typings/index.d.ts           →  /api/classes/…, /api/interfaces/…, /api/types/…, /api/constants/…
 telegramsjs/typings/telegram/Bot.d.ts    →  /api/telegram/bot/…
 telegramsjs/typings/telegram/Markup.d.ts →  /api/telegram/markup/…
-@telegram.ts/types/src/messageTypes.d.ts →  /api/telegram-types/message-types/…
+@telegram.ts/types/src/messageTypes.d.ts →  /packages/telegram-types/message-types/…
+@telegram.ts/formatters/src/html.ts      →  /packages/formatters/html/…
+@telegram.ts/collection/src/collection.ts → /packages/collection/…
 ```
 
 The `/api/` page has an interactive explorer: search across every declaration, filter by kind and section.
@@ -20,7 +22,9 @@ Put the project next to the library (the path is configurable):
 ```
 projects/
 ├── telegramsjs/          ← library repository (only typings/ is needed)
-├── @telegram.ts-types/   ← @telegram.ts/types repository (optional)
+├── @telegram.ts-types/        ← @telegram.ts/types repository (optional)
+├── @telegram.ts-formatters/   ← @telegram.ts/formatters repository (optional)
+├── @telegram.ts-collection/   ← @telegram.ts/collection repository (optional)
 └── telegramsjs-docs/     ← this project
 ```
 
@@ -76,15 +80,32 @@ Unknown CLI flags are passed through to Astro: `npm run dev -- --port 4322 --hos
 - Constructors, properties, getters and methods with all overloads; parameters and return values from JSDoc
   (`@param`, `@returns`, `@example`, `@deprecated`, `@see`, `@default`, `{@link …}`).
 - Links inside type signatures: everything declared in `typings/` becomes a link.
-- Types from `@telegram.ts/types` (`import("@telegram.ts/types").X` and `import { X } from "@telegram.ts/types"`) link to local pages under `/api/telegram-types/…`,
+- Types from `@telegram.ts/types` (`import("@telegram.ts/types").X` and `import { X } from "@telegram.ts/types"`) link to local pages under `/packages/telegram-types/…`,
   generated from the package folder (`packages` in `tsdocs.config.mjs`: the sibling types repository first, otherwise `node_modules/@telegram.ts/types/src`).
   Code blocks show `import("…").X` as plain `X`. Each type page has a "Bot API ↗" link to core.telegram.org;
   if the package folder is not found, links point to core.telegram.org as before.
+- `@telegram.ts/formatters` and `@telegram.ts/collection` get pages too (`/packages/formatters/…`, `/packages/collection/…`), so `Collection` in a signature opens its page.
+  Each package has an overview page (description, version, install command, sections) and `/packages/` lists them all.
+  A package folder may contain `.d.ts` files or TypeScript sources: for sources the declarations are emitted in memory with the compiler,
+  JSDoc is kept and source links point to the `.ts` lines. Without a local checkout the `dist/` typings from `node_modules` are used (no source links).
 - _Extends / Implements / Extended by / Inherited from_ blocks and links to the source on GitHub with the line number.
 - `src/generated/sidebar.json` (picked up by `astro.config.mjs`); with `--json`, also `src/generated/api.json` (the full API model).
 - Files are only rewritten when their content changes; pages of removed declarations are deleted.
 
 Generated output (`src/content/docs/api/`, `src/generated/`) is in `.gitignore` — it is rebuilt on every `dev`/`build`.
+
+### Sidebar sections
+
+| Section           | What is in it                                                                     | URLs                                            |
+| ----------------- | --------------------------------------------------------------------------------- | ----------------------------------------------- |
+| **Guide**         | hand-written pages and the Changelog                                              | `/guides/…`, `/changelog/`                      |
+| **API Reference** | telegramsjs itself: classes, interfaces, types, enums, functions, constants       | `/api/…`                                        |
+| **Telegram**      | Telegram Bot API (`typings/telegram/*`) and Telegram Types (`@telegram.ts/types`) | `/api/telegram/…`, `/packages/telegram-types/…` |
+| **Packages**      | companion libraries: Formatters, Collection                                       | `/packages/…`                                   |
+
+Which groups move into a section of their own is set by `sidebarSections` in `tsdocs.config.mjs`
+(`{ label: "Telegram", api: ["telegram"], packages: ["@telegram.ts/types"] }`); the generator writes them to `src/generated/extra-sidebar.json`.
+Order in the sidebar: Guide → Packages (`src/generated/packages-sidebar.json`) → API Reference → Telegram.
 
 ### Changelog page
 
@@ -115,6 +136,8 @@ export default {
   externalLinks: {
     "@telegram.ts/types": (name) => `https://core.telegram.org/bots/api#${name.toLowerCase()}`,
   },
+  // Package pages go to /packages/ (packagesBasePath / packagesOutDir)
+  sidebarSections: [{ label: "Telegram", api: ["telegram"], packages: ["@telegram.ts/types"] }],
   // Dependencies rendered as local pages (first existing folder is used)
   packages: {
     "@telegram.ts/types": {
@@ -122,6 +145,18 @@ export default {
       folder: "telegram-types",
       label: "Telegram Types",
       sourceUrl: "https://github.com/telegramsjs/types/blob/main/src/{file}#L{line}",
+    },
+    "@telegram.ts/formatters": {
+      input: ["../@telegram.ts-formatters/src", "node_modules/@telegram.ts/formatters/dist"],
+      folder: "formatters",
+      label: "Formatters",
+      sourceUrl: "https://github.com/telegramsjs/formatters/blob/main/src/{file}#L{line}",
+    },
+    "@telegram.ts/collection": {
+      input: ["../@telegram.ts-collection/src", "node_modules/@telegram.ts/collection/dist"],
+      folder: "collection",
+      label: "Collection",
+      sourceUrl: "https://github.com/telegramsjs/collection/blob/main/src/{file}#L{line}",
     },
   },
 };

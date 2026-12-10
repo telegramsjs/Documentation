@@ -7,17 +7,99 @@ const printer = ts.createPrinter({
   newLine: ts.NewLineKind.LineFeed,
 });
 
-function collectFiles(rootDir) {
+function collectFiles(rootDir, test) {
   const out = [];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.isFile() && /\.d\.(ts|mts|cts)$/.test(entry.name)) out.push(full);
+      if (entry.isDirectory()) {
+        if (entry.name !== "node_modules" && !entry.name.startsWith(".")) walk(full);
+      } else if (entry.isFile() && test(entry.name)) out.push(full);
     }
   };
   walk(rootDir);
-  return out.map((abs) => ({ abs, rel: path.relative(rootDir, abs).split(path.sep).join("/") })).sort((a, b) => a.rel.localeCompare(b.rel));
+  const files = out.map((abs) => ({ abs, rel: path.relative(rootDir, abs).split(path.sep).join("/") }));
+  // `index.mts` / `index.d.mts` next to `index.ts` / `index.d.ts` is the same module for ESM: keep one.
+  const rels = new Set(files.map((f) => f.rel));
+  return files
+    .filter((f) => !/\.(d\.)?[mc]ts$/.test(f.rel) || !rels.has(f.rel.replace(/\.(d\.)?[mc]ts$/, (_, d) => `.${d ?? ""}ts`)))
+    .sort((a, b) => a.rel.localeCompare(b.rel));
+}
+
+const isDeclarationFile = (name) => /\.d\.(ts|mts|cts)$/.test(name);
+const isSourceFile = (name) => /\.(ts|mts|cts)$/.test(name) && !isDeclarationFile(name) && !/\.(test|spec)\.[mc]?ts$/.test(name);
+
+/**
+ * For a package that ships TypeScript sources instead of .d.ts (e.g. a local checkout of
+ * @telegram.ts/formatters), emit the declarations in memory with the compiler. JSDoc is kept;
+ * `src` holds the original source so line numbers can point at it.
+ */
+function emitDeclarations(rootDir, sources) {
+  const outDir = path.join(rootDir, "__tsdocs_dts__");
+  const options = {
+    declaration: true,
+    emitDeclarationOnly: true,
+    removeComments: false,
+    skipLibCheck: true,
+    noEmitOnError: false,
+    strict: true,
+    esModuleInterop: true,
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.NodeNext,
+    moduleResolution: ts.ModuleResolutionKind.NodeNext,
+    rootDir,
+    outDir,
+  };
+  const emitted = new Map();
+  const program = ts.createProgram(
+    sources.map((f) => f.abs),
+    options,
+  );
+  program.emit(undefined, (fileName, text) => emitted.set(path.normalize(fileName), text), undefined, true);
+  return sources.flatMap(({ abs, rel }) => {
+    const dtsRel = rel.replace(/\.([mc]?)ts$/, ".d.$1ts");
+    const text = emitted.get(path.normalize(path.join(outDir, dtsRel)));
+    return text == null ? [] : [{ abs, rel: dtsRel, srcRel: rel, text, src: fs.readFileSync(abs, "utf8") }];
+  });
+}
+
+/** Line numbers of top-level declarations and their members in a source file: "Name" / "Name#member". */
+function sourceLines(abs, text) {
+  const sf = ts.createSourceFile(abs, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  const lines = new Map();
+  const lineOf = (node) => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
+  const set = (key, node) => {
+    if (!lines.has(key)) lines.set(key, lineOf(node));
+  };
+  const visit = (statements, prefix) => {
+    for (const st of statements) {
+      if (ts.isVariableStatement(st)) {
+        for (const d of st.declarationList.declarations) if (ts.isIdentifier(d.name)) set(prefix + d.name.text, st);
+        continue;
+      }
+      if (!st.name || !ts.isIdentifier(st.name)) continue;
+      const name = prefix + st.name.text;
+      set(name, st);
+      if (ts.isClassDeclaration(st) || ts.isInterfaceDeclaration(st)) {
+        for (const m of st.members) if (m.name && !ts.isComputedPropertyName(m.name)) set(`${name}#${m.name.getText(sf)}`, m);
+        for (const m of st.members) if (ts.isConstructorDeclaration(m)) set(`${name}#constructor`, m);
+      } else if (ts.isModuleDeclaration(st) && st.body && ts.isModuleBlock(st.body)) visit(st.body.statements, name + ".");
+    }
+  };
+  visit(sf.statements, "");
+  return lines;
+}
+
+/** Point a parsed declaration (and its members) at the lines of the original source file. */
+function mapLines(decl, lines) {
+  const line = lines.get(decl.name);
+  if (line) decl.line = line;
+  for (const m of decl.members ?? []) {
+    const ml = lines.get(`${decl.name}#${m.name}`);
+    m.line = ml ?? decl.line;
+    for (const s of m.signatures ?? []) s.line = m.line;
+  }
+  for (const s of decl.signatures ?? []) s.line = decl.line;
 }
 
 const hasModifier = (node, kind) => !!(ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((m) => m.kind === kind));
@@ -244,11 +326,18 @@ function collectImports(sf) {
   return map;
 }
 
-function parseFile(abs, rel) {
-  const text = fs.readFileSync(abs, "utf8");
+function parseFile(abs, rel, text = fs.readFileSync(abs, "utf8")) {
   const sf = ts.createSourceFile(abs, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const declarations = [];
   parseStatements(sf.statements, "");
+  // `declare function bold(…); export { bold };` — exported by a separate export list.
+  const exportedNames = new Set();
+  for (const st of sf.statements) {
+    if (ts.isExportDeclaration(st) && !st.moduleSpecifier && st.exportClause && ts.isNamedExports(st.exportClause)) {
+      for (const el of st.exportClause.elements) exportedNames.add((el.propertyName ?? el.name).text);
+    }
+  }
+  for (const d of declarations) if (!d.namespace && exportedNames.has(d.name)) d.exported = true;
   return { file: rel, imports: collectImports(sf), declarations };
 
   function parseStatements(statements, prefix) {
@@ -364,7 +453,19 @@ function mergeDeclarations(decls) {
 }
 
 export function parseProject(rootDir) {
-  const files = collectFiles(rootDir).map(({ abs, rel }) => parseFile(abs, rel));
+  let files = collectFiles(rootDir, isDeclarationFile).map(({ abs, rel }) => parseFile(abs, rel));
+  if (!files.length) {
+    // No .d.ts: a package checked out as TypeScript sources.
+    files = emitDeclarations(rootDir, collectFiles(rootDir, isSourceFile)).map(({ abs, rel, srcRel, text, src }) => {
+      const parsed = parseFile(abs, rel, text);
+      const lines = sourceLines(abs, src);
+      for (const d of parsed.declarations) {
+        d.srcFile = srcRel;
+        mapLines(d, lines);
+      }
+      return parsed;
+    });
+  }
   const declarations = mergeDeclarations(files.flatMap((f) => f.declarations));
   const imports = Object.fromEntries(files.map((f) => [f.file, f.imports]));
   return { files: files.map((f) => f.file), imports, declarations };
