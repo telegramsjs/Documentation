@@ -40,6 +40,7 @@ function emitDeclarations(rootDir, sources) {
     declaration: true,
     emitDeclarationOnly: true,
     removeComments: false,
+    stripInternal: true,
     skipLibCheck: true,
     noEmitOnError: false,
     strict: true,

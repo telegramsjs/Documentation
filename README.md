@@ -113,6 +113,9 @@ Order in the sidebar: Guide → Packages (`src/generated/packages-sidebar.json`)
 Versions become headings with their release date, sections get an emoji (✨ Features, 🐛 Bug Fixes, ⚠️ Breaking Changes…),
 and `**ClassName:**` prefixes link to the API pages. Without a changelog, a short page links to it on GitHub.
 
+Each package with a `CHANGELOG.md` next to its `src/` (or `dist/`) also gets `/packages/<folder>/changelog/`,
+linked from the package page and its sidebar group (override with `changelog` / `changelogUrl` in the package config).
+
 ### Link previews
 
 Every page gets Open Graph / Twitter meta tags, so a link pasted into Discord, Telegram, Slack or X expands into a large card.

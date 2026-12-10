@@ -159,7 +159,7 @@ function runAstro(args, { quiet = false } = {}) {
 function startWatcher(config, { onRegenerated } = {}) {
   const inputDir = resolveInput(config);
   const watchTargets = [inputDir];
-  const changelogFile = resolveChangelog(config, inputDir);
+  const changelogFile = resolveChangelog(config.cwd, config.changelog, inputDir);
   if (changelogFile) watchTargets.push(changelogFile);
   if (config.configFile) watchTargets.push(config.configFile);
   let timer = null;
@@ -303,7 +303,7 @@ async function main() {
       let changelog = null;
       try {
         input = resolveInput(config);
-        changelog = resolveChangelog(config, input);
+        changelog = resolveChangelog(config.cwd, config.changelog, input);
       } catch (e) {
         input = c.red(e.message.split("\n")[0]);
       }

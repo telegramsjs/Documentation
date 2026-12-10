@@ -1,5 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
+import { findExisting } from "./files.mjs";
 
 const SECTION_EMOJI = {
   "updates": "🔄",
@@ -17,11 +16,9 @@ const SECTION_EMOJI = {
 const yamlStr = (s) => JSON.stringify(String(s));
 const plain = (s) => s.replace(/\*\*|__/g, "").trim();
 
-/** Where the changelog comes from: `changelog` in the config, else CHANGELOG.md next to typings/. */
-export function resolveChangelog(config, inputDir) {
-  const candidates = [].concat(config.changelog ?? []).map((c) => path.resolve(config.cwd, c));
-  if (inputDir) candidates.push(path.join(path.dirname(inputDir), "CHANGELOG.md"), path.join(inputDir, "CHANGELOG.md"));
-  return candidates.find((f) => fs.existsSync(f) && fs.statSync(f).isFile()) ?? null;
+/** `configured` path(s), else CHANGELOG.md next to `dir` or inside it. */
+export function resolveChangelog(cwd, configured, dir) {
+  return findExisting(cwd, [configured, dir && `${dir}/../CHANGELOG.md`, dir && `${dir}/CHANGELOG.md`].flat(), "file");
 }
 
 /**

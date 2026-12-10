@@ -272,3 +272,24 @@
     animation: none;
   }
 }
+
+/* Changelog link inside a package group: highlighted and set apart from the sections below */
+.tsd-sb-items > li:has(> a[href$="/changelog/"]) {
+  margin: 0.15rem 0 0.45rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed var(--sl-color-gray-5);
+}
+.tsd-sb-items a[href$="/changelog/"]:not([aria-current="page"]) {
+  color: var(--sl-color-accent-high);
+  background: color-mix(in srgb, var(--sl-color-accent) 9%, transparent);
+}
+.tsd-sb-items a[href$="/changelog/"]::before {
+  content: "📝";
+  width: 1.1rem;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+}
+.tsd-sb-items > li + li {
+  margin-top: 1px;
+}
