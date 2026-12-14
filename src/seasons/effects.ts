@@ -1,3 +1,5 @@
+import { DONATE_URL, donateCopy } from "./donate";
+
 type Mode = { id: string; emoji: string; label: string; greeting: string; hint: string; fx: string };
 type Season = {
   MODES: Record<string, Mode>;
@@ -468,7 +470,10 @@ function parrots() {
 }
 
 let box: HTMLElement | null = null;
-function toast(text: string, o: { icon?: string; title?: string; bot?: boolean; key?: string; ms?: number } = {}) {
+function toast(
+  text: string,
+  o: { icon?: string; title?: string; bot?: boolean; key?: string; ms?: number; link?: { text: string; href: string } } = {},
+) {
   if (classic()) return;
   if (!box) {
     box = Object.assign(document.createElement("div"), { className: "tsd-toasts" });
@@ -482,6 +487,10 @@ function toast(text: string, o: { icon?: string; title?: string; bot?: boolean; 
   const body = Object.assign(document.createElement("div"), { className: "tsd-toast-body" });
   if (o.title) body.append(Object.assign(document.createElement("strong"), { textContent: o.title }));
   body.append(Object.assign(document.createElement("span"), { textContent: text }));
+  if (o.link)
+    body.append(
+      Object.assign(document.createElement("a"), { textContent: o.link.text, href: o.link.href, target: "_blank", rel: "noreferrer" }),
+    );
   const close = Object.assign(document.createElement("button"), { className: "tsd-toast-close", type: "button", textContent: "×" });
   close.setAttribute("aria-label", "Dismiss");
   const remove = () => {
@@ -595,7 +604,8 @@ const bot = (text: string) => toast(text, { icon: "🤖", title: "@TelegramsjsBo
 
 const COMMANDS: Record<string, () => void> = {
   "/start": () => bot("Hi! 👋 I'm a bot built with telegramsjs. Send /help to see what I can do."),
-  "/help": () => bot("Commands: /start /help /parrot /party /snow /confetti /season /eggs /bday. (Psst… there is also a Konami code.)"),
+  "/help": () =>
+    bot("Commands: /start /help /parrot /party /snow /confetti /season /eggs /bday /donate. (Psst… there is also a Konami code.)"),
   "/parrot": () => (parrots(), bot("Kraa! 🦜")),
   "/party": party,
   "/confetti": () => confetti(),
@@ -623,6 +633,10 @@ const COMMANDS: Record<string, () => void> = {
     ];
     if (dates.some(([, m, d]) => daysUntil(m, d) === 0)) confetti();
     bot(dates.map(([who, m, d]) => `${who}: ${inDays(daysUntil(m, d))}`).join(" · "));
+  },
+  "/donate": () => {
+    const { emoji, title, cta, lines } = donateCopy(S.current().id);
+    toast(lines[0], { icon: emoji, title, bot: true, key: "bot", ms: 12_000, link: { text: `${cta} →`, href: DONATE_URL } });
   },
 };
 

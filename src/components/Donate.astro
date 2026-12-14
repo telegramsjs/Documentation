@@ -1,0 +1,90 @@
+---
+import { DONATE_URL, donateCopy } from "../seasons/donate";
+
+interface Props {
+  /** card: full block with rotating lines; pill: compact header button. */
+  variant?: "card" | "pill";
+}
+
+const { variant = "card" } = Astro.props;
+const copy = donateCopy();
+---
+
+{variant === "pill" ? (
+  <a class="tsd-donate-pill" href={DONATE_URL} target="_blank" rel="noreferrer" title={copy.title} aria-label="Donate" data-donate-pill>
+    <span class="tsd-donate-beat" data-donate-emoji aria-hidden="true">
+      {copy.emoji}
+    </span>
+    <span class="tsd-donate-pill-text">Donate</span>
+  </a>
+) : (
+  <aside class="tsd-donate not-content print:hidden" aria-label="Support the project" data-donate>
+    <button type="button" class="tsd-donate-jar" data-donate-next aria-label="Show another message" title="Another one!">
+      <span class="tsd-donate-beat" data-donate-emoji aria-hidden="true">
+        {copy.emoji}
+      </span>
+    </button>
+    <div class="tsd-donate-text">
+      <strong data-donate-title>{copy.title}</strong>
+      <p data-donate-line>{copy.lines[0]}</p>
+    </div>
+    <a class="tsd-donate-cta" href={DONATE_URL} target="_blank" rel="noreferrer">
+      <span data-donate-cta>{copy.cta}</span>
+      <small>via monobank →</small>
+    </a>
+  </aside>
+)}
+
+<script>
+  import { donateCopy } from "../seasons/donate";
+
+  const ROTATE_MS = 9000;
+  const root = document.documentElement;
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const all = <T extends HTMLElement = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
+  const set = (sel: string, text: string) => all(sel).forEach((e) => (e.textContent = text));
+
+  let mode: string | undefined;
+  let copy = donateCopy();
+  let i = 0;
+
+  const line = () => {
+    set("[data-donate-line]", copy.lines[i]);
+    if (still.matches || root.dataset.fx === "off") return;
+    all("[data-donate-line]").forEach((e) =>
+      e.animate(
+        [
+          { opacity: 0, transform: "translateY(6px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 350, easing: "ease-out" },
+      ),
+    );
+  };
+  const next = () => {
+    i = (i + 1) % copy.lines.length;
+    line();
+  };
+
+  function sync() {
+    if (mode === root.dataset.mode) return;
+    mode = root.dataset.mode;
+    copy = donateCopy(mode);
+    i = Math.floor(Math.random() * (copy.seasonal || copy.lines.length));
+    set("[data-donate-emoji]", copy.emoji);
+    set("[data-donate-title]", copy.title);
+    set("[data-donate-cta]", copy.cta);
+    all("[data-donate-pill]").forEach((e) => (e.title = copy.title));
+    set("[data-donate-line]", copy.lines[i]);
+  }
+
+  const paused = () =>
+    document.hidden || still.matches || root.dataset.fx === "off" || !!document.querySelector("[data-donate]:is(:hover, :focus-within)");
+
+  sync();
+  document.addEventListener("tsd:mode", sync);
+  document.addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("[data-donate-next]")) next();
+  });
+  if (document.querySelector("[data-donate]")) setInterval(() => paused() || next(), ROTATE_MS);
+</script>

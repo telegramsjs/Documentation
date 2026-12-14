@@ -1,8 +1,13 @@
 ---
 import Default from "@astrojs/starlight/components/Footer.astro";
+import Donate from "./Donate.astro";
+
+// The home page shows the block at the top (index.mdx), the rest of the site above the footer.
+const isHome = !Astro.locals.starlightRoute.id;
 ---
 
 <Default />
+{!isHome && <Donate />}
 <div class="tsd-footer">
   <span>
     <span data-tsd-emoji>✨</span> <span data-tsd-label></span> mode

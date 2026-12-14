@@ -1,5 +1,6 @@
 ---
 import { Icon } from "@astrojs/starlight/components";
+import Donate from "./Donate.astro";
 import SeasonMenu from "./SeasonMenu.astro";
 
 const THEMES = [
@@ -10,6 +11,7 @@ const THEMES = [
 ---
 
 <div class="tools">
+  <Donate variant="pill" />
   <SeasonMenu />
   <tsd-theme-switch class="tsd-theme" role="radiogroup" aria-label={Astro.locals.t("themeSelect.accessibleLabel")}>
     <span class="tsd-theme-thumb" aria-hidden="true"></span>

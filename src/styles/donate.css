@@ -1,0 +1,178 @@
+.tsd-donate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: 2rem;
+  padding: 1.1rem 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(var(--sl-color-bg-nav), var(--sl-color-bg-nav)) padding-box,
+    var(--tsd-gradient) border-box;
+  box-shadow: 0 20px 44px -30px var(--tsd-c1);
+  color: var(--sl-color-text);
+}
+.tsd-donate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(18rem 9rem at 0% 0%, color-mix(in srgb, var(--tsd-c1) 26%, transparent), transparent 70%),
+    radial-gradient(18rem 9rem at 100% 100%, color-mix(in srgb, var(--tsd-c2) 24%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.tsd-donate-jar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--tsd-c1) 45%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--tsd-c1) 16%, transparent);
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.tsd-donate-jar::after {
+  content: "";
+  position: absolute;
+  top: -0.95rem;
+  right: -0.75rem;
+  width: 1.9rem;
+  aspect-ratio: 5 / 4;
+  background: var(--tsd-hat, none) center / contain no-repeat;
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+:root[data-mode="classic"] .tsd-donate-jar::after {
+  display: none;
+}
+.tsd-donate-jar:hover {
+  transform: rotate(-6deg) scale(1.06);
+}
+.tsd-donate-jar:active {
+  transform: scale(0.94);
+}
+.tsd-donate-beat {
+  display: inline-block;
+  animation: tsd-donate-beat 2.6s ease-in-out infinite;
+}
+@keyframes tsd-donate-beat {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  10%,
+  30% {
+    transform: scale(1.16);
+  }
+  20% {
+    transform: scale(0.98);
+  }
+}
+.tsd-donate-text {
+  min-width: 0;
+}
+.tsd-donate-text strong {
+  display: block;
+  font-size: var(--sl-text-lg);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--sl-color-white);
+}
+.tsd-donate-text p {
+  display: flex;
+  align-items: center;
+  min-height: 2.8em;
+  margin: 0.1rem 0 0;
+  font-size: var(--sl-text-sm);
+  line-height: 1.4;
+  color: var(--sl-color-gray-2);
+}
+.tsd-donate-cta,
+.tsd-donate-pill {
+  background: var(--tsd-fill);
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.tsd-donate-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.6rem 1.35rem;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px -12px var(--tsd-c1);
+}
+.tsd-donate-cta small {
+  font-size: 0.68rem;
+  font-weight: 500;
+}
+.tsd-donate-cta:hover,
+.tsd-donate-pill:hover {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -12px var(--tsd-c2);
+}
+.tsd-donate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.1rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+  font-size: var(--sl-text-sm);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Tight header between the sidebar breakpoint and wide screens: the emoji alone. */
+@media (min-width: 50rem) and (max-width: 64rem) {
+  .tsd-donate-pill {
+    width: 2.1rem;
+    justify-content: center;
+    padding: 0;
+  }
+  .tsd-donate-pill-text {
+    display: none;
+  }
+}
+@media (max-width: 40rem) {
+  .tsd-donate {
+    grid-template-columns: auto 1fr;
+  }
+  .tsd-donate-cta {
+    grid-column: 1 / -1;
+  }
+}
+:root[data-fx="off"] .tsd-donate-beat,
+:root[data-perf="low"] .tsd-donate-beat {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsd-donate-beat {
+    animation: none;
+  }
+}
+.tsd-toast-body a {
+  width: max-content;
+  margin-top: 0.25rem;
+  font-weight: 700;
+  color: inherit;
+}
