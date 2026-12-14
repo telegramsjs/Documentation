@@ -37,6 +37,7 @@ export default defineConfig({
         "./src/styles/sidebar.css",
         "./src/styles/effects.css",
         "./src/styles/search.css",
+        "./src/styles/donate.css",
       ],
       components: {
         Head: "./src/components/Head.astro",
@@ -64,6 +65,18 @@ export default defineConfig({
             { label: "Getting started", slug: "guides/getting-started", attrs: { "data-emoji": "🚀" } },
             { label: "Docs CLI", slug: "guides/cli", attrs: { "data-emoji": "⌨️" } },
             { label: "Changelog", slug: "changelog", attrs: { "data-emoji": "📝" } },
+          ],
+        },
+        {
+          label: "Cookbook",
+          items: [
+            { label: "Run the examples", slug: "cookbook", attrs: { "data-emoji": "🍳" } },
+            { label: "Keyboards and buttons", slug: "cookbook/keyboards", attrs: { "data-emoji": "🎛️" } },
+            { label: "Dialogs", slug: "cookbook/dialogs", attrs: { "data-emoji": "💬" } },
+            { label: "Files", slug: "cookbook/files", attrs: { "data-emoji": "📎" } },
+            { label: "Errors and limits", slug: "cookbook/errors", attrs: { "data-emoji": "🛟" } },
+            { label: "Telegram Stars", slug: "cookbook/stars", attrs: { "data-emoji": "⭐" } },
+            { label: "Webhook", slug: "cookbook/webhook", attrs: { "data-emoji": "🪝" } },
           ],
         },
         ...packagesSidebar,

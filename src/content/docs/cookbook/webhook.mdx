@@ -1,0 +1,34 @@
+---
+title: Webhook
+description: Receive updates by webhook instead of long polling.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/bot.js?raw";
+
+By default the examples use long polling: it works on any computer and needs no address. With a webhook Telegram sends updates to your server itself. The same `bot.js` can do both, so any recipe runs either way.
+
+## Set it up
+
+1. Get a public HTTPS address and point it to port 3000 of the server. A reverse proxy such as nginx or Caddy handles HTTPS. To test at home, use a tunnel such as `cloudflared` or `ngrok`.
+
+2. Fill in the address in `.env`.
+
+   ```ini title=".env"
+   BOT_TOKEN=your token
+   WEBHOOK_URL=https://bot.example.com/telegram
+   WEBHOOK_SECRET=any-long-random-string
+   PORT=3000
+   ```
+
+3. Start the examples as usual with `npm start`.
+
+To return to long polling, remove `WEBHOOK_URL`: `login()` deletes the webhook itself.
+
+<Code code={code} lang="js" title="bot.js" />
+
+## Good to know
+
+- Telegram sends webhooks only to ports 443, 80, 88 and 8443. The local port behind the proxy can be any.
+- `secretToken` protects the address: requests without the right secret get the answer 403. It may contain letters, digits, `_` and `-`.
+- Set `host` explicitly. Otherwise the server tries to listen on the domain from `url`.

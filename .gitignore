@@ -7,3 +7,6 @@ src/content/docs/packages/
 src/content/docs/changelog.md
 src/generated/
 .wrangler/
+
+# tokens of the examples
+.env

@@ -1,0 +1,25 @@
+---
+title: Keyboards and buttons
+description: Inline buttons, a reply keyboard and handling button presses.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/keyboards.js?raw";
+
+[`InlineKeyboardBuilder`](/api/classes/inline-keyboard-builder/) puts buttons under a message, [`KeyboardBuilder`](/api/classes/keyboard-builder/) replaces the phone keyboard. `/menu` shows a counter that changes in place, `/keyboard` shows two answers.
+
+<Code code={code} lang="js" title="keyboards.js" />
+
+## Good to know
+
+- The second argument of `.text()` is the data you get back in [`CallbackQuery`](/api/classes/callback-query/). Telegram allows up to 64 bytes, so store an id there, not the whole object.
+- A press on a reply keyboard arrives as an ordinary message with the text of the button.
+- Call `query.send()` for every press, even with an empty text. Until then the button shows a loading indicator.
+
+## Run it
+
+```sh
+npm run keyboards
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/keyboards.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/keyboards.js).

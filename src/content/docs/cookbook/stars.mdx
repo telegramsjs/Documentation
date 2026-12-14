@@ -1,0 +1,29 @@
+---
+title: Telegram Stars
+description: Sell a digital product for Telegram Stars and refund a payment.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/stars.js?raw";
+
+`/buy` sends an invoice for 1 star. After the payment the bot gives out the product and returns the star, so the test is free. You don't need a payment provider for Stars.
+
+:::caution
+This is a real payment: there must be at least 1 star on your balance. The bot returns it right after the payment.
+:::
+
+<Code code={code} lang="js" title="stars.js" />
+
+## Good to know
+
+- `preCheckoutQuery` arrives only if `pre_checkout_query` is in `allowedUpdates`. It is not in the default list, see `bot.js` on the [setup page](/cookbook/).
+- If you don't answer it within 10 seconds, Telegram cancels the payment.
+- Save `telegramPaymentId`: without it you can't return the stars.
+
+## Run it
+
+```sh
+npm run stars
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/stars.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/stars.js).

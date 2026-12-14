@@ -1,0 +1,21 @@
+{
+  "name": "telegramsjs-examples",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runnable examples from the telegramsjs cookbook",
+  "scripts": {
+    "start": "node all.js",
+    "keyboards": "node keyboards.js",
+    "dialog": "node dialog.js",
+    "files": "node files.js",
+    "errors": "node errors.js",
+    "stars": "node stars.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "telegramsjs": "^4.16.0"
+  }
+}

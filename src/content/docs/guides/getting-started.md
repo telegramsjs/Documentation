@@ -49,6 +49,7 @@ client.login();
 
 ## Where to go next
 
+- [Cookbook](/cookbook/) — runnable examples: keyboards, dialogs, files, payments, webhook.
 - [`TelegramClient`](/api/classes/telegram-client/) — options, `login()`, polling and webhooks.
 - [`Events`](/api/constants/events/) — every event name you can listen to.
 - [`Message`](/api/classes/message/) — replying, editing, reacting, forwarding.

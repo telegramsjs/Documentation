@@ -1,0 +1,25 @@
+---
+title: Errors and limits
+description: Keep the bot running, handle Bot API errors and repeat requests after 429.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/errors.js?raw";
+
+`/crash` throws an error on purpose, and the bot keeps working. `/blocked` shows an answer of Telegram with an error. `/burst` sends five messages and waits if Telegram asks to slow down.
+
+<Code code={code} lang="js" title="errors.js" />
+
+## Good to know
+
+- [`HTTPResponseError`](/api/classes/http-response-error/) means that Telegram refused the request. `code` and `description` tell why.
+- With error 429 the field `parameters.retry_after` holds the number of seconds to wait.
+- Wait only when Telegram asks for it. Repeating a request after 400 or 403 gives the same error.
+
+## Run it
+
+```sh
+npm run errors
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/errors.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/errors.js).

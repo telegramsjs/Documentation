@@ -1,0 +1,26 @@
+---
+title: Dialogs
+description: Ask questions one by one and wait for the answers.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/dialog.js?raw";
+
+`msg.awaitMessage()` waits for the next message in the chat that passes the `filter`. With it a dialog reads like ordinary code, from top to bottom. `/order` asks for a name and a number, checks the number and repeats the question if it is wrong.
+
+<Code code={code} lang="js" title="dialog.js" />
+
+## Good to know
+
+- The `filter` compares the author. Without it, in a group the bot would take an answer from anyone.
+- `time` is how long to wait, in milliseconds. After that the collection is empty.
+- The dialog lives in memory and is lost on restart. For long forms save each answer to a database.
+- To collect several messages or presses, use [`MessageCollector`](/api/classes/message-collector/) and [`InlineKeyboardCollector`](/api/classes/inline-keyboard-collector/).
+
+## Run it
+
+```sh
+npm run dialog
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/dialog.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/dialog.js).

@@ -17,9 +17,12 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from "@astrojs/starlight/components";
+import Donate from "../../components/Donate.astro";
 import HomeStats from "../../components/HomeStats.astro";
 
 <HomeStats />
+
+<Donate />
 
 ## Up and running in a minute
 
@@ -88,6 +91,7 @@ client.login();
 ## Jump in
 
 <CardGrid>
+  <LinkCard title="Cookbook" description="Runnable bots: keyboards, dialogs, files, Stars." href="/cookbook/" />
   <LinkCard title="TelegramClient" description="The entry point of every bot." href="/api/classes/telegram-client/" />
   <LinkCard title="Message" description="Reply, edit, react, forward." href="/api/classes/message/" />
   <LinkCard title="Events" description="Every event the client emits." href="/api/constants/events/" />

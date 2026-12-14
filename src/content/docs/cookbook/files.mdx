@@ -1,0 +1,25 @@
+---
+title: Files
+description: Send files by URL or from memory and download files from users.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/files.js?raw";
+
+`/photo` sends a picture by URL, `/report` creates a text file in memory. Send the bot any file, and it downloads the file and replies with its size.
+
+<Code code={code} lang="js" title="files.js" />
+
+## Good to know
+
+- Files can be sent as a URL, a `Buffer`, a stream, a path on the disk or a `file_id` of a file that Telegram already has.
+- A bot can upload files up to 50 MB and download files up to 20 MB.
+- `msg.document.write("file.pdf")` saves the file to the disk. Don't use the file name sent by the user as a path.
+
+## Run it
+
+```sh
+npm run files
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/files.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/files.js).
