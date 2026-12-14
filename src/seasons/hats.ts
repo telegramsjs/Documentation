@@ -9,7 +9,7 @@ const party = (a: string, b: string, pom: string) =>
 <circle cx="28" cy="20" r="2.5" fill="#ffd24a"/><circle cx="74" cy="26" r="2" fill="#ff5fa2"/><circle cx="82" cy="12" r="2.2" fill="#3ddc84"/>
 <rect x="17" y="68" width="66" height="8" rx="4" fill="#fff"/>`);
 
-export const HATS: Record<string, string> = {
+const HATS: Record<string, string> = {
   santa: svg(`<path d="M14 66C18 36 36 10 62 12c11 1 19 10 21 22-7-6-15-7-21-4 5 10 6 22 4 36Z" fill="#e63946"/>
 <path d="M30 30c6-8 16-13 26-12" fill="none" stroke="#fff4" stroke-width="3" stroke-linecap="round"/>
 <rect x="8" y="60" width="66" height="16" rx="8" fill="#fff"/><rect x="8" y="60" width="66" height="16" rx="8" fill="none" stroke="#0001" stroke-width="2"/>
@@ -84,4 +84,6 @@ ${[
 <path d="M76 40c6-14 18-16 22-12-2 10-12 18-22 12Z" fill="#f28c28"/><path d="M76 40c6-5 12-8 20-11" stroke="#c2410c" stroke-width="2"/>`),
 };
 
-export const hatUrl = (id?: string) => (id && HATS[id] ? `url("${import.meta.env.BASE_URL}hats/${id}.svg")` : "none");
+const hatUrl = (id?: string) => (id && HATS[id] ? `url("${import.meta.env.BASE_URL}hats/${id}.svg")` : "none");
+
+export { HATS, hatUrl };

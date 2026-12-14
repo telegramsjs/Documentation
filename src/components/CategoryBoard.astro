@@ -3,6 +3,7 @@ import { stats, items as all, kindName, KIND_BLURB } from "../lib/data";
 import KindIcon from "./KindIcon.astro";
 import SearchField from "./SearchField.astro";
 import Empty from "./Empty.astro";
+import { letterOf } from "../lib/filter";
 
 interface Props {
   folder: string;
@@ -21,7 +22,6 @@ const totalMembers = items.reduce((n, i) => n + (i.m ?? 0), 0);
 const documented = items.filter((i) => i.d).length;
 const biggest = [...items].sort((a, b) => (b.m ?? 0) - (a.m ?? 0))[0];
 
-const letterOf = (n: string) => (/[a-z]/i.test(n[0]) ? n[0].toUpperCase() : "#");
 const letters = [...new Set(items.map((i) => letterOf(i.n)))];
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -152,22 +152,24 @@ const tagline = section.pkg
 </div>
 
 <script>
-  import { words, liveFilter, pressGroup } from "../lib/filter";
+  import { all, el } from "../lib/dom";
+  import { words, letterOf, liveFilter, openFirstOnEnter, pressGroup } from "../lib/filter";
 
-  const letterOf = (name: string) => (/[a-z]/i.test(name[0]) ? name[0].toUpperCase() : "#");
+  const VIEW_KEY = "tsd:cat-view";
+  const { read, write } = window.TSDSeason;
 
-  document.querySelectorAll<HTMLElement>("[data-cat]").forEach((root) => {
+  all("[data-cat]").forEach((root) => {
     const q = root.querySelector<HTMLInputElement>("[data-q]")!;
     const n = root.querySelector<HTMLElement>("[data-n]")!;
     const board = root.querySelector<HTMLElement>("[data-board]")!;
     const empty = root.querySelector<HTMLElement>("[data-empty]")!;
     const elsewhere = root.querySelector<HTMLAnchorElement>("[data-elsewhere]")!;
-    const groups = new Map([...root.querySelectorAll<HTMLElement>("[data-letter-group]")].map((g) => [g.dataset.letterGroup!, g]));
-    const rows = [...board.querySelectorAll<HTMLLIElement>("li")].map((li) => {
+    const groups = new Map(all("[data-letter-group]", root).map((g) => [g.dataset.letterGroup!, g]));
+    const rows = all<HTMLLIElement>("li", board).map((li) => {
       const name = li.querySelector(".tsd-cat-name")!.textContent!;
       return { li, name: name.toLowerCase(), letter: letterOf(name), size: Number(li.dataset.m), text: li.textContent!.toLowerCase() };
     });
-    const flat = Object.assign(document.createElement("ul"), { className: "tsd-cat-flat" });
+    const flat = el("ul", { className: "tsd-cat-flat" });
     let sort = "az";
 
     const apply = () => {
@@ -184,43 +186,29 @@ const tagline = section.pkg
       } else {
         flat.remove();
         [...rows].sort((a, b) => a.name.localeCompare(b.name)).forEach((r) => groups.get(r.letter)!.querySelector("ul")!.appendChild(r.li));
-        groups.forEach((g) => (g.hidden = ![...g.querySelectorAll("li")].some((li) => !li.hidden)));
+        groups.forEach((g) => (g.hidden = all("li", g).every((li) => li.hidden)));
       }
-      root
-        .querySelectorAll<HTMLElement>("[data-letter]")
-        .forEach((a) => a.classList.toggle("off", sort !== "az" || !!groups.get(a.dataset.letter!)?.hidden));
+      for (const a of all("[data-letter]", root)) a.classList.toggle("off", sort !== "az" || !!groups.get(a.dataset.letter!)?.hidden);
       n.textContent = String(shown);
       empty.hidden = shown > 0;
       elsewhere.href = `/api/?q=${encodeURIComponent(q.value)}`;
     };
 
     liveFilter(q, apply);
-    q.addEventListener(
-      "keydown",
-      (e) =>
-        e.key === "Enter" &&
-        rows
-          .find((r) => !r.li.hidden && r.li.offsetParent)
-          ?.li.querySelector("a")
-          ?.click(),
-    );
+    openFirstOnEnter(q, board);
     pressGroup(root, "data-sort", (v) => (sort = v), apply);
     pressGroup(
       root,
       "data-view",
       (v) => {
         board.dataset.view = v;
-        try {
-          localStorage.setItem("tsd:cat-view", v);
-        } catch {}
+        write("localStorage", VIEW_KEY, v);
         return v;
       },
       () => {},
     );
-    try {
-      const saved = localStorage.getItem("tsd:cat-view");
-      if (saved) root.querySelector<HTMLButtonElement>(`button[data-view="${saved}"]`)?.click();
-    } catch {}
+    const saved = read("localStorage", VIEW_KEY);
+    if (saved) root.querySelector<HTMLButtonElement>(`button[data-view="${saved}"]`)?.click();
 
     if (document.documentElement.dataset.perf !== "high" || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let ev: PointerEvent | null = null;

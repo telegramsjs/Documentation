@@ -117,7 +117,13 @@
     var n = g.navigator || {},
       mem = n.deviceMemory || 8,
       cpu = n.hardwareConcurrency || 8;
-    if (media("(prefers-reduced-motion: reduce)") || (n.connection && n.connection.saveData) || mem <= 2 || cpu <= 2) return "low";
+    if (
+      media("(prefers-reduced-motion: reduce)") ||
+      (n.connection && (n.connection.saveData || /2g/.test(n.connection.effectiveType))) ||
+      mem <= 2 ||
+      cpu <= 2
+    )
+      return "low";
     if (mem <= 4 || cpu <= 4 || media("(pointer: coarse)")) return "mid";
     return "high";
   }

@@ -3,9 +3,9 @@ import { hatUrl } from "./hats";
 const AUTHOR = "Sempai";
 
 type Triple = [string, string, string];
-export type Rule = { months: number[] } | { from: string; to: string } | { easter: [number, number] } | { dayOfYear: number };
+type Rule = { months: number[] } | { from: string; to: string } | { easter: [number, number] } | { dayOfYear: number };
 
-export interface Mode {
+interface Mode {
   id: string;
   emoji: string;
   label: string;
@@ -20,7 +20,7 @@ export interface Mode {
   when: Rule[];
 }
 
-export const MODES: Mode[] = [
+const MODES: Mode[] = [
   {
     id: "devbday",
     hat: "partyPink",
@@ -201,7 +201,7 @@ export const MODES: Mode[] = [
 
 const str = (s: string) => JSON.stringify(s);
 
-export function paletteCss(modes: Mode[] = MODES): string {
+function paletteCss(modes: Mode[] = MODES): string {
   return modes
     .map((m) => {
       const vars = [
@@ -222,5 +222,8 @@ export function paletteCss(modes: Mode[] = MODES): string {
     .join("");
 }
 
-export const runtimeModes = (modes: Mode[] = MODES) =>
+const runtimeModes = (modes: Mode[] = MODES) =>
   modes.map(({ id, emoji, label, greeting, hint, fx, when }) => ({ id, emoji, label, greeting, hint, fx, when }));
+
+export { MODES, paletteCss, runtimeModes };
+export type { Rule, Mode };

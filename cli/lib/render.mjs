@@ -1,4 +1,5 @@
 import path from "node:path";
+import { yamlStr } from "./files.mjs";
 import { KIND_ORDER, KIND_FOLDERS, baseName, ctxFor } from "./model.mjs";
 
 const escHtml = (s) =>
@@ -22,8 +23,6 @@ const escHtml = (s) =>
 const escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 const escMd = (s) => String(s).replace(/([\\`*_[\]<>|#])/g, "\\$1");
-
-const yamlStr = (s) => JSON.stringify(String(s));
 
 const firstSentence = (text) => {
   if (!text) return "";
@@ -352,7 +351,7 @@ function frontmatter(fields) {
   return lines.join("\n");
 }
 
-export function renderPage(page, index, config, L) {
+function renderPage(page, index, config, L) {
   const { decl } = page;
   const { resolver } = index;
   const ctx = ctxFor(decl);
@@ -684,7 +683,7 @@ function autoSummary(page, index, L) {
   return found && `Namespace object of ${found.from}: ${kindSummary(found.pages, L)} — ${listNames(found.pages.map((p) => p.decl.name))}`;
 }
 
-export function renderIndexes(index, config, L, meta, packages = []) {
+function renderIndexes(index, config, L, meta, packages = []) {
   const corePages = index.pages.filter((p) => !p.decl.package);
   const sections = groupSections(corePages, config, L);
   const pkgSections = packageSections(index, packages);
@@ -792,18 +791,24 @@ export function renderIndexes(index, config, L, meta, packages = []) {
     if (!s.single) files.push(...s.children.map((c) => page("packages", `${c.folder}/index.mdx`, folderIndex(c, s.pkg.label))));
   }
 
-  // Sidebar
+  const badgeOf = (p) =>
+    isDeprecated(p) ? { text: "deprecated", variant: "caution" } : isInternal(p) ? { text: "internal", variant: "note" } : undefined;
   const linkItem = (p) => {
-    const badge = isDeprecated(p)
-      ? { text: "deprecated", variant: "caution" }
-      : isInternal(p)
-        ? { text: "internal", variant: "note" }
-        : undefined;
+    const badge = badgeOf(p);
     return { label: p.decl.name, slug: p.slug, attrs: { "data-kind": p.decl.kind }, ...(badge && { badge }) };
   };
   const overview = (slug) => ({ label: L.overview, slug, attrs: { "data-overview": "" } });
   const group = (label, items) => ({ label, collapsed: config.collapsed, items });
-  const pagesGroup = (label, slug, pages, extra = []) => group(label, [overview(slug), ...extra, ...pages.map(linkItem)]);
+  // Links of the plain groups, loaded by the sidebar on demand instead of being repeated in every page
+  const sidebarLinks = {};
+  const pagesGroup = (label, slug, pages, extra = []) => {
+    if (!extra.length && pages.every((p) => p.slug.startsWith(`${slug}/`)))
+      sidebarLinks[slug] = pages.map((p) => {
+        const badge = badgeOf(p);
+        return [p.decl.name, p.slug.slice(slug.length + 1), p.decl.kind, ...(badge ? [badge.text, badge.variant] : [])];
+      });
+    return group(label, [overview(slug), ...extra, ...pages.map(linkItem)]);
+  };
   const changelogItem = (pkg) =>
     pkg.changelog
       ? [{ label: "Changelog", slug: `${config.packagesBasePath}/${pkg.folder}/changelog`, attrs: { "data-emoji": "📝" } }]
@@ -845,6 +850,7 @@ export function renderIndexes(index, config, L, meta, packages = []) {
     files,
     sidebar: { label: L.apiReference, items: [overview(config.basePath), ...apiGroups.map((g) => g.item)] },
     extraSidebar,
+    sidebarLinks,
     packagesSidebar: pkgGroups.length
       ? { label: L.packages, items: [overview(config.packagesBasePath), ...pkgGroups.map((g) => g.item)] }
       : null,
@@ -852,3 +858,5 @@ export function renderIndexes(index, config, L, meta, packages = []) {
     explorer,
   };
 }
+
+export { renderPage, renderIndexes };

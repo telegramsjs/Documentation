@@ -69,9 +69,10 @@ const origin = (g: string) => (g === "Library" ? "lib" : "tg");
 </div>
 
 <script>
-  import { words, liveFilter, pressGroup } from "../lib/filter";
+  import { all } from "../lib/dom";
+  import { words, liveFilter, openFirstOnEnter, pressGroup } from "../lib/filter";
 
-  document.querySelectorAll<HTMLElement>("[data-explorer]").forEach((root) => {
+  all("[data-explorer]").forEach((root) => {
     const q = root.querySelector<HTMLInputElement>("[data-q]")!;
     const ul = root.querySelector<HTMLElement>("[data-list]")!;
     const out = root.querySelector<HTMLElement>("[data-n]")!;
@@ -112,15 +113,7 @@ const origin = (g: string) => (g === "Library" ? "lib" : "tg");
     liveFilter(q, apply);
     pressGroup(root, "data-kind-filter", (v) => (kind = v), apply);
     pressGroup(root, "data-origin", (v) => (origin = origin === v ? "" : v), apply);
-    q.addEventListener(
-      "keydown",
-      (e) =>
-        e.key === "Enter" &&
-        rows
-          .find((r) => !r.li.hidden)
-          ?.li.querySelector("a")
-          ?.click(),
-    );
+    openFirstOnEnter(q, ul);
     const initial = new URLSearchParams(location.search).get("q");
     if (initial) ((q.value = initial), apply());
   });

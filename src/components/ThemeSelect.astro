@@ -26,40 +26,31 @@ const THEMES = [
 {/* Inlined so the right segment is highlighted before the first paint. */}
 <script is:inline>
   (() => {
-    let t = "";
-    try {
-      t = localStorage.getItem("starlight-theme") || "";
-    } catch {}
+    const t = TSDSeason.read("localStorage", "starlight-theme");
     document.documentElement.dataset.themePref = t === "light" || t === "dark" ? t : "auto";
   })();
 </script>
 
 <script>
+  import { all } from "../lib/dom";
+
   type Theme = "auto" | "dark" | "light";
   const KEY = "starlight-theme";
   const root = document.documentElement;
+  const { read, write } = window.TSDSeason;
+  const light = matchMedia("(prefers-color-scheme: light)");
   const parse = (v: unknown): Theme => (v === "light" || v === "dark" ? v : "auto");
-  const load = (): Theme => {
-    try {
-      return parse(localStorage.getItem(KEY));
-    } catch {
-      return "auto";
-    }
-  };
-  const system = () => (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  const load = () => parse(read("localStorage", KEY));
+  const system = () => (light.matches ? "light" : "dark");
 
   function apply(theme: Theme) {
     root.dataset.themePref = theme;
     root.dataset.theme = theme === "auto" ? system() : theme;
-    document
-      .querySelectorAll<HTMLElement>("[data-theme-choice]")
-      .forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeChoice === theme)));
-    try {
-      localStorage.setItem(KEY, theme === "auto" ? "" : theme);
-    } catch {}
+    for (const b of all("[data-theme-choice]")) b.setAttribute("aria-checked", String(b.dataset.themeChoice === theme));
+    write("localStorage", KEY, theme === "auto" ? "" : theme);
   }
 
-  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => {
+  light.addEventListener("change", () => {
     if (load() === "auto") apply("auto");
   });
 
@@ -76,7 +67,7 @@ const THEMES = [
           const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
           if (!step) return;
           e.preventDefault();
-          const buttons = [...this.querySelectorAll<HTMLElement>("[data-theme-choice]")];
+          const buttons = all("[data-theme-choice]", this);
           const i = buttons.findIndex((b) => b.dataset.themeChoice === load());
           const next = buttons[(i + step + buttons.length) % buttons.length];
           apply(parse(next.dataset.themeChoice));
@@ -149,6 +140,11 @@ const THEMES = [
   :global(:root[data-theme-pref="dark"]) .tsd-theme [data-theme-choice="dark"],
   :global(:root[data-theme-pref="auto"]) .tsd-theme [data-theme-choice="auto"] {
     color: var(--sl-color-text-accent);
+  }
+  @media (pointer: coarse) {
+    .tsd-theme {
+      --seg: 2.4rem;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .tsd-theme-thumb {

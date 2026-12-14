@@ -48,16 +48,18 @@ src/
     CategoryBoard.astro      индекс папки (classes, interfaces…) — карточки/список, фильтр
     SectionBoard.astro, HomeStats.astro, Stats.astro, KindIcon.astro, SearchField.astro, Empty.astro
   lib/data.ts                чтение src/generated/*.json (stats, items, KIND_ICON, KIND_BLURB)
-  lib/filter.ts              liveFilter для полей поиска
+  lib/filter.ts              liveFilter для полей поиска, openFirstOnEnter, letterOf
+  lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion
+  lib/sidebar.ts, sidebar-links.ts   закрытые группы сайдбара приходят без ссылок, их догружает fillGroups из generated/sidebar-links.json
   seasons/
     modes.ts                 сезоны/праздники (MODES: даты, цвета, fx, hat), paletteCss
     runtime.js               inline-скрипт до отрисовки: data-mode / data-perf / data-fx на <html>; TSDSeason API
     effects.ts               canvas-эффекты, тосты, пасхалки, команды /start…, Konami, меню; classic-режим глушит всё
     donate.ts                DONATE_URL и тексты доната: COPY по id сезона + общие COMMON; команда /donate в effects.ts
     hats.ts                  SVG-шапки для логотипа
-  pages/seasons.css.ts       генерирует /seasons.css из MODES;  pages/hats/[id].svg.ts;  pages/og/[...slug].jpg.ts (OG 1200×630)
+  pages/hats/[id].svg.ts;  pages/og/[...slug].jpg.ts (OG 1200×630)
   styles/                    theme.css (цвета, hero, бейдж сезона), api.css (страницы API), sidebar.css, search.css, effects.css, donate.css
-public/                      favicon.png, logo.webp
+public/                      favicon.png, logo.webp, logo-480.webp, _headers (кеш Cloudflare), sw.js (офлайн и слабый интернет)
 .github/workflows/deploy.yml сборка + deploy в Cloudflare; sparse-checkout Telegramsjs/telegramsjs (typings, CHANGELOG) в ../telegramsjs
 ```
 

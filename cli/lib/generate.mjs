@@ -54,7 +54,7 @@ function changelogPage(index, source, { packageName, githubUrl, ctx }) {
   return renderChangelog(fs.readFileSync(source, "utf8"), { link, packageName, githubUrl });
 }
 
-export function generate(config, { clean = false, json = false } = {}) {
+function generate(config, { clean = false, json = false } = {}) {
   const t0 = performance.now();
   const { inputDir, project, index, L, packages } = analyze(config);
   const pkg = readPackageJson(inputDir);
@@ -69,7 +69,15 @@ export function generate(config, { clean = false, json = false } = {}) {
   const roots = { api: contentDir(config, "outDir", contentRoot), packages: contentDir(config, "packagesOutDir", contentRoot) };
   const dataDir = path.resolve(config.cwd, config.dataDir);
 
-  const { files: indexFiles, sidebar, extraSidebar, packagesSidebar, stats, explorer } = renderIndexes(index, config, L, meta, packages);
+  const {
+    files: indexFiles,
+    sidebar,
+    sidebarLinks,
+    extraSidebar,
+    packagesSidebar,
+    stats,
+    explorer,
+  } = renderIndexes(index, config, L, meta, packages);
   const files = [
     ...index.pages.map((page) => ({ root: page.root, rel: page.rel + ".md", content: renderPage(page, index, config, L) })),
     ...indexFiles,
@@ -111,6 +119,7 @@ export function generate(config, { clean = false, json = false } = {}) {
   const data = (name) => path.join(dataDir, name);
   writeIfChanged(data("stats.json"), toJson(stats));
   writeIfChanged(data("explorer.json"), toJson(explorer, false));
+  writeIfChanged(data("sidebar-links.json"), toJson(sidebarLinks, false));
   // Sidebar sections; astro.config.mjs puts Packages after Guide and the extra sections after API Reference
   let sidebarChanged = false;
   for (const [name, value] of [
@@ -168,7 +177,7 @@ function writeTree(outDir, files, clean) {
   return { written, removed: stale.length };
 }
 
-export function coverage(config) {
+function coverage(config) {
   const { index } = analyze(config);
   const missing = [];
   let total = 0;
@@ -192,3 +201,5 @@ export function coverage(config) {
   }
   return { total, documented, percent: total ? (documented / total) * 100 : 100, missing };
 }
+
+export { generate, coverage };

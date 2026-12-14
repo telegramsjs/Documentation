@@ -28,6 +28,7 @@
   color: var(--sl-color-white);
   background: var(--sl-color-accent-low);
   border-color: var(--sl-color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
 }
 .tsd-kind-interface,
 .tsd-kind-type {
@@ -196,35 +197,22 @@ details.tsd-inherited[open] summary {
   white-space: nowrap;
 }
 
-.tsd-hero-logo {
-  background: radial-gradient(ellipse at center, #0d2a4d 0%, #050b16 75%);
-  border-radius: 1.25rem;
-  padding: 1.5rem;
-  box-shadow: 0 10px 40px -10px rgba(42, 163, 239, 0.45);
-}
-.tsd-hero-logo img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .sl-markdown-content .sl-heading-wrapper.level-h3 h3 {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .sl-markdown-content .sl-heading-wrapper.level-h3 h3::before {
   content: "";
+  flex: none;
   width: 4px;
   height: 1.1em;
   border-radius: 4px;
   background: var(--tsd-gradient);
 }
-.tsd-kind {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
-}
 
-/* Changelog page (generated from the library CHANGELOG.md) */
 .tsd-changelog-date {
   margin-top: 0.25rem;
   color: var(--sl-color-gray-3);

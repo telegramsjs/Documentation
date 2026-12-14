@@ -273,7 +273,6 @@
   }
 }
 
-/* Changelog link inside a package group: highlighted and set apart from the sections below */
 .tsd-sb-items > li:has(> a[href$="/changelog/"]) {
   margin: 0.15rem 0 0.45rem;
   padding-bottom: 0.45rem;
@@ -292,4 +291,13 @@
 }
 .tsd-sb-items > li + li {
   margin-top: 1px;
+}
+@media (pointer: coarse) {
+  .tsd-sb-nav a,
+  .tsd-sb-group > summary {
+    padding-block: 0.6rem;
+  }
+  .tsd-sb-nav a:hover {
+    transform: none;
+  }
 }

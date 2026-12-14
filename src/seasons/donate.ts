@@ -1,7 +1,7 @@
 /** Link to it with rel="noreferrer": monobank answers "Помилка підключення (200)" when the visit carries a Referer. */
-export const DONATE_URL = "https://send.monobank.ua/jar/AXsVZde3Lc";
+const DONATE_URL = "https://send.monobank.ua/jar/AXsVZde3Lc";
 
-export interface DonateCopy {
+interface DonateCopy {
   emoji: string;
   title: string;
   cta: string;
@@ -109,7 +109,10 @@ const COPY: Record<string, DonateCopy> = {
 };
 
 /** `seasonal` is how many of the leading lines belong to the season itself. */
-export function donateCopy(mode?: string): DonateCopy & { seasonal: number } {
+function donateCopy(mode?: string): DonateCopy & { seasonal: number } {
   const copy = (mode && COPY[mode]) || DEFAULT;
   return { ...copy, seasonal: copy.lines.length, lines: [...copy.lines, ...COMMON] };
 }
+
+export { DONATE_URL, donateCopy };
+export type { DonateCopy };

@@ -453,7 +453,7 @@ function mergeDeclarations(decls) {
   return out;
 }
 
-export function parseProject(rootDir) {
+function parseProject(rootDir) {
   let files = collectFiles(rootDir, isDeclarationFile).map(({ abs, rel }) => parseFile(abs, rel));
   if (!files.length) {
     // No .d.ts: a package checked out as TypeScript sources.
@@ -471,3 +471,5 @@ export function parseProject(rootDir) {
   const imports = Object.fromEntries(files.map((f) => [f.file, f.imports]));
   return { files: files.map((f) => f.file), imports, declarations };
 }
+
+export { parseProject };

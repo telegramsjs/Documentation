@@ -36,21 +36,20 @@ const copy = donateCopy();
 )}
 
 <script>
+  import { all, reducedMotion, setText } from "../lib/dom";
   import { donateCopy } from "../seasons/donate";
 
   const ROTATE_MS = 9000;
   const root = document.documentElement;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const all = <T extends HTMLElement = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
-  const set = (sel: string, text: string) => all(sel).forEach((e) => (e.textContent = text));
+  const still = () => reducedMotion() || root.dataset.fx === "off";
 
   let mode: string | undefined;
   let copy = donateCopy();
   let i = 0;
 
   const line = () => {
-    set("[data-donate-line]", copy.lines[i]);
-    if (still.matches || root.dataset.fx === "off") return;
+    setText("[data-donate-line]", copy.lines[i]);
+    if (still()) return;
     all("[data-donate-line]").forEach((e) =>
       e.animate(
         [
@@ -71,15 +70,14 @@ const copy = donateCopy();
     mode = root.dataset.mode;
     copy = donateCopy(mode);
     i = Math.floor(Math.random() * (copy.seasonal || copy.lines.length));
-    set("[data-donate-emoji]", copy.emoji);
-    set("[data-donate-title]", copy.title);
-    set("[data-donate-cta]", copy.cta);
+    setText("[data-donate-emoji]", copy.emoji);
+    setText("[data-donate-title]", copy.title);
+    setText("[data-donate-cta]", copy.cta);
     all("[data-donate-pill]").forEach((e) => (e.title = copy.title));
-    set("[data-donate-line]", copy.lines[i]);
+    setText("[data-donate-line]", copy.lines[i]);
   }
 
-  const paused = () =>
-    document.hidden || still.matches || root.dataset.fx === "off" || !!document.querySelector("[data-donate]:is(:hover, :focus-within)");
+  const paused = () => document.hidden || still() || !!document.querySelector("[data-donate]:is(:hover, :focus-within)");
 
   sync();
   document.addEventListener("tsd:mode", sync);

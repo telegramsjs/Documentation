@@ -1,7 +1,7 @@
 import path from "node:path";
 import GithubSlugger from "github-slugger";
 
-export const KIND_FOLDERS = {
+const KIND_FOLDERS = {
   class: "classes",
   interface: "interfaces",
   type: "types",
@@ -10,7 +10,7 @@ export const KIND_FOLDERS = {
   variable: "constants",
   namespace: "namespaces",
 };
-export const KIND_ORDER = ["class", "interface", "type", "enum", "function", "variable", "namespace"];
+const KIND_ORDER = ["class", "interface", "type", "enum", "function", "variable", "namespace"];
 
 const kebab = (s) =>
   s
@@ -90,7 +90,7 @@ function planPage(decl, L) {
   return sections;
 }
 
-export function buildIndex(project, config, L) {
+function buildIndex(project, config, L) {
   const base = ("/" + (config.siteBase ?? "/").replace(/^\/|\/$/g, "") + "/").replace(/\/+/g, "/");
   const declarations = project.declarations.filter((d) => config.includeInternal || d.exported || d.namespace);
   const pages = [];
@@ -155,9 +155,9 @@ export function buildIndex(project, config, L) {
   return { pages, byName, resolver, base, imports: project.imports };
 }
 
-export const baseName = (typeText) => typeText.replace(/<[\s\S]*$/, "").trim();
+const baseName = (typeText) => typeText.replace(/<[\s\S]*$/, "").trim();
 
-export function ctxFor(decl, extraTypeParams = "") {
+function ctxFor(decl, extraTypeParams = "") {
   const tp = new Set();
   const grab = (s) => {
     for (const m of (s || "").matchAll(/(?:^<|,)\s*(?:const\s+|in\s+|out\s+)*([A-Za-z_$][\w$]*)/g)) tp.add(m[1]);
@@ -274,3 +274,5 @@ function createResolver({ byName, imports, config, packages }) {
 
   return { page, link, external, linkImport };
 }
+
+export { KIND_FOLDERS, KIND_ORDER, buildIndex, baseName, ctxFor };

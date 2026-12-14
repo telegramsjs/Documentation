@@ -135,4 +135,6 @@ const uk = {
 };
 
 const LABELS = { en, ru, uk };
-export const labelsFor = (lang) => LABELS[lang] ?? en;
+const labelsFor = (lang) => LABELS[lang] ?? en;
+
+export { labelsFor };

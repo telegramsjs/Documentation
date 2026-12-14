@@ -3,16 +3,14 @@ import fs from "node:fs";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 
-const sidebarFile = new URL("./src/generated/sidebar.json", import.meta.url);
-const apiSidebar = fs.existsSync(sidebarFile)
-  ? JSON.parse(fs.readFileSync(sidebarFile, "utf8"))
-  : { label: "API Reference", items: [{ label: "Run `npm run docs:gen` first", link: "/" }] };
-// Sections after API Reference: Telegram (Bot API + @telegram.ts/types).
-const extraSidebarFile = new URL("./src/generated/extra-sidebar.json", import.meta.url);
-const extraSidebar = fs.existsSync(extraSidebarFile) ? JSON.parse(fs.readFileSync(extraSidebarFile, "utf8")) : [];
-// Packages (formatters, collection…) come right after Guide.
-const packagesSidebarFile = new URL("./src/generated/packages-sidebar.json", import.meta.url);
-const packagesSidebar = fs.existsSync(packagesSidebarFile) ? [JSON.parse(fs.readFileSync(packagesSidebarFile, "utf8"))] : [];
+/** @type {(name: string, fallback?: any) => any} */
+const generated = (name, fallback) => {
+  const file = new URL(`./src/generated/${name}.json`, import.meta.url);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : fallback;
+};
+const apiSidebar = generated("sidebar", { label: "API Reference", items: [{ label: "Run `npm run docs:gen` first", link: "/" }] });
+const extraSidebar = generated("extra-sidebar", []);
+const packagesSidebar = generated("packages-sidebar");
 
 export default defineConfig({
   site: "https://telegramsjs.dev",
@@ -79,7 +77,7 @@ export default defineConfig({
             { label: "Webhook", slug: "cookbook/webhook", attrs: { "data-emoji": "🪝" } },
           ],
         },
-        ...packagesSidebar,
+        ...(packagesSidebar ? [packagesSidebar] : []),
         apiSidebar,
         ...extraSidebar,
       ],

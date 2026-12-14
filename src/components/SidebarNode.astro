@@ -1,5 +1,6 @@
 ---
 import SidebarRestorePoint from "@astrojs/starlight/components/SidebarRestorePoint.astro";
+import { isOverview, lazyKey, links } from "../lib/sidebar";
 
 interface Props {
   entry: any;
@@ -12,26 +13,24 @@ const ICONS: [RegExp, string][] = [
   [/guide/i, "📖"],
   [/api/i, "🧩"],
 ];
-const links = (e: any): any[] => (e.type === "link" ? [e] : e.entries.flatMap(links));
-const overview = (l: any) => "data-overview" in (l.attrs ?? {});
-const count = links(entry).filter((l) => !overview(l)).length;
-const kinds = new Set(
-  links(entry)
-    .map((l) => l.attrs?.["data-kind"])
-    .filter(Boolean),
-);
+const flat = links(entry);
+const count = flat.filter((l) => !isOverview(l)).length;
+const kinds = new Set(flat.map((l) => l.attrs?.["data-kind"]).filter(Boolean));
 const kind = entry.type === "group" && kinds.size === 1 ? [...kinds][0] : undefined;
-const open = links(entry).some((l) => l.isCurrent) || !entry.collapsed;
+const open = flat.some((l) => l.isCurrent) || !entry.collapsed;
+// A closed group ships only its Overview link, Sidebar.astro adds the rest when it is opened
+const lazy = !open && entry.entries?.[0] && lazyKey(entry.entries[0].href);
+const entries = lazy ? entry.entries.slice(0, 1) : entry.entries;
 const emoji =
   entry.type === "link"
-    ? (entry.attrs?.["data-emoji"] ?? (overview(entry) ? "🗺️" : "📄"))
+    ? (entry.attrs?.["data-emoji"] ?? (isOverview(entry) ? "🗺️" : "📄"))
     : (ICONS.find(([re]) => re.test(entry.label))?.[1] ?? "📄");
 const current = entry.isCurrent ? "page" : undefined;
 ---
 
 {entry.type === "link" ? (
   depth >= 2 || entry.attrs?.["data-kind"] ? (
-    <a href={entry.href} aria-current={current} data-kind={entry.attrs?.["data-kind"]} data-overview={overview(entry) ? "" : undefined}>
+    <a href={entry.href} aria-current={current} data-kind={entry.attrs?.["data-kind"]} data-overview={isOverview(entry) ? "" : undefined}>
       <span>{entry.label}</span>
       {entry.badge && <em class={entry.badge.variant}>{entry.badge.text}</em>}
     </a>
@@ -63,8 +62,8 @@ const current = entry.isCurrent ? "page" : undefined;
       <b data-total={count}>{count}</b>
     </summary>
     <SidebarRestorePoint />
-    <ul class="tsd-sb-items">
-      {entry.entries.map((e: any) => (
+    <ul class="tsd-sb-items" data-lazy={lazy || undefined}>
+      {entries.map((e: any) => (
         <li>
           <Astro.self entry={e} depth={depth + 1} />
         </li>

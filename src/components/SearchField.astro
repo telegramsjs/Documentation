@@ -94,4 +94,14 @@ const { placeholder, label, count, kbd, size = "md" } = Astro.props;
   .sm kbd {
     right: 0.6rem;
   }
+  /* iOS zooms the page into fields with text below 16px */
+  @media (pointer: coarse) {
+    input,
+    .sm input {
+      font-size: 1rem;
+    }
+    kbd {
+      display: none;
+    }
+  }
 </style>

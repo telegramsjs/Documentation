@@ -85,6 +85,12 @@ const id = `tsd-season-${Math.random().toString(36).slice(2, 8)}`;
       border-color 0.2s,
       box-shadow 0.2s;
   }
+  @media (pointer: coarse) {
+    .tsd-season-btn {
+      width: 2.6rem;
+      height: 2.6rem;
+    }
+  }
   .tsd-season-btn:hover {
     transform: rotate(-12deg) scale(1.08);
     border-color: var(--sl-color-accent);
@@ -96,6 +102,8 @@ const id = `tsd-season-${Math.random().toString(36).slice(2, 8)}`;
     top: calc(var(--sl-nav-height) + 0.5rem);
     right: 1rem;
     width: min(22rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - var(--sl-nav-height) - 1rem);
+    overflow-y: auto;
     margin: 0;
     padding: 1rem;
     border-radius: 1rem;

@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { findExisting, readPackageJson, toList } from "./files.mjs";
 import { resolveChangelog } from "./changelog.mjs";
 
-export const CONFIG_FILES = ["tsdocs.config.mjs", "tsdocs.config.js", "tsdocs.config.json"];
+const CONFIG_FILES = ["tsdocs.config.mjs", "tsdocs.config.js", "tsdocs.config.json"];
 
 const DEFAULTS = {
   input: ["../telegramsjs/typings", "./typings", "node_modules/telegramsjs/typings"],
@@ -54,7 +54,7 @@ const DEFAULTS = {
   },
 };
 
-export async function loadConfig(cwd, explicitPath) {
+async function loadConfig(cwd, explicitPath) {
   const file = explicitPath ? path.resolve(cwd, explicitPath) : findExisting(cwd, CONFIG_FILES, "file");
   let user = {};
   if (file) {
@@ -75,7 +75,7 @@ export async function loadConfig(cwd, explicitPath) {
   };
 }
 
-export function resolveInput(config) {
+function resolveInput(config) {
   const found = findExisting(config.cwd, config.input);
   if (found) return found;
   const tried = toList(config.input).map((c) => `  - ${path.resolve(config.cwd, c)}`);
@@ -89,7 +89,7 @@ const slugOf = (name) =>
     .toLowerCase();
 
 /** Configured packages that exist on disk, with their package.json info and CHANGELOG.md. */
-export function resolvePackages(config) {
+function resolvePackages(config) {
   return Object.entries(config.packages ?? {}).flatMap(([name, pkg]) => {
     const dir = pkg && findExisting(config.cwd, pkg.input);
     if (!dir) return [];
@@ -108,3 +108,5 @@ export function resolvePackages(config) {
     };
   });
 }
+
+export { CONFIG_FILES, loadConfig, resolveInput, resolvePackages };

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { findExisting } from "./files.mjs";
+import { findExisting, yamlStr } from "./files.mjs";
 
 const SECTION_EMOJI = {
   "updates": "🔄",
@@ -15,11 +15,10 @@ const SECTION_EMOJI = {
   "deprecations": "🗑️",
 };
 
-const yamlStr = (s) => JSON.stringify(String(s));
 const plain = (s) => s.replace(/\*\*|__/g, "").trim();
 
 /** `configured` path(s), else CHANGELOG.md next to `dir` or inside it. */
-export function resolveChangelog(cwd, configured, dir) {
+function resolveChangelog(cwd, configured, dir) {
   return findExisting(cwd, [configured, dir && `${dir}/../CHANGELOG.md`, dir && `${dir}/CHANGELOG.md`].flat(), "file");
 }
 
@@ -31,7 +30,7 @@ const rawUrl = (url) =>
  * When no CHANGELOG.md sits next to the typings (CI and Cloudflare builds install telegramsjs from npm,
  * which does not ship it), download it from `changelogUrl` into node_modules/.cache/tsdocs/.
  */
-export async function fetchChangelog(config, dir) {
+async function fetchChangelog(config, dir) {
   if (config.changelogPage === false || resolveChangelog(config.cwd, config.changelog, dir)) return null;
   const url = rawUrl(config.changelogUrl);
   if (!url?.startsWith("https://raw.githubusercontent.com/")) return null;
@@ -52,7 +51,7 @@ export async function fetchChangelog(config, dir) {
  * `# **4.16.0 - (2026-12-10)**` → `## 4.16.0` + date, `## **Features**` → `### ✨ Features`,
  * and `**ClassName:**` prefixes become links to the API pages.
  */
-export function renderChangelog(source, { link, packageName, githubUrl } = {}) {
+function renderChangelog(source, { link, packageName, githubUrl } = {}) {
   const lines = source.replace(/\r/g, "").split("\n");
   const out = [];
   let inCode = false;
@@ -111,10 +110,12 @@ function linkPrefixes(line, link) {
 }
 
 /** Page shown when no CHANGELOG.md was found. */
-export function placeholderChangelog(githubUrl) {
+function placeholderChangelog(githubUrl) {
   return (
     `---\ntitle: Changelog\ndescription: "Release notes for telegramsjs."\neditUrl: false\n---\n\n` +
     `The changelog was not found next to the typings when this site was built.\n\n` +
     (githubUrl ? `Read it on GitHub: [CHANGELOG.md](${githubUrl}).\n` : "")
   );
 }
+
+export { resolveChangelog, fetchChangelog, renderChangelog, placeholderChangelog };

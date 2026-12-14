@@ -252,7 +252,7 @@ src/components/      Head, SiteTitle, ThemeSelect, Footer, Sidebar(+SidebarNode)
                      shared: Stats, SearchField, Empty, KindIcon
 src/lib/data.ts      generated data (stats/explorer) + kind types and labels
 src/lib/filter.ts    shared helpers for the live filter, toggle buttons and counters
-src/pages/           seasons.css (mode palettes), hats/*.svg — built from src/seasons;
+src/pages/           hats/*.svg — built from src/seasons;
                      og/*.jpg — link preview images
 src/seasons/         modes.ts (all modes), runtime.js (picking a mode by date), effects.ts (effects and easter eggs)
 src/styles/          theme.css, effects.css, sidebar.css, search.css, api.css

@@ -1,4 +1,4 @@
-export interface Item {
+interface Item {
   n: string;
   k: string;
   h: string;
@@ -16,7 +16,7 @@ export interface Item {
   int?: boolean;
 }
 
-export interface Section {
+interface Section {
   label: string;
   parent?: string;
   top?: string;
@@ -29,7 +29,7 @@ export interface Section {
   sample: { n: string; h: string; k: string }[];
 }
 
-export interface Stats {
+interface Stats {
   packageName?: string;
   version?: string;
   date?: string;
@@ -44,7 +44,7 @@ export interface Stats {
 
 const first = <T>(mod: Record<string, unknown>, fallback: T) => (Object.values(mod)[0] as T) ?? fallback;
 
-export const stats = first<Stats>(import.meta.glob("../generated/stats.json", { eager: true, import: "default" }), {
+const stats = first<Stats>(import.meta.glob("../generated/stats.json", { eager: true, import: "default" }), {
   total: 0,
   members: 0,
   kinds: {},
@@ -52,9 +52,9 @@ export const stats = first<Stats>(import.meta.glob("../generated/stats.json", { 
   sections: [],
   labels: {},
 });
-export const items = first<Item[]>(import.meta.glob("../generated/explorer.json", { eager: true, import: "default" }), []);
+const items = first<Item[]>(import.meta.glob("../generated/explorer.json", { eager: true, import: "default" }), []);
 
-export const KIND_ICON: Record<string, string> = {
+const KIND_ICON: Record<string, string> = {
   class: "C",
   interface: "I",
   type: "T",
@@ -63,10 +63,10 @@ export const KIND_ICON: Record<string, string> = {
   variable: "K",
   namespace: "N",
 };
-export const KINDS = Object.keys(KIND_ICON).filter((k) => stats.kinds[k]);
-export const kindName = (k: string, plural = false) => stats.kindLabels[k]?.[plural ? 1 : 0] ?? k;
+const KINDS = Object.keys(KIND_ICON).filter((k) => stats.kinds[k]);
+const kindName = (k: string, plural = false) => stats.kindLabels[k]?.[plural ? 1 : 0] ?? k;
 
-export const KIND_BLURB: Record<string, string> = {
+const KIND_BLURB: Record<string, string> = {
   class: "Clients, structures, builders and collectors you work with every day.",
   interface: "Options, event maps and data shapes.",
   type: "Unions, resolvables and handy helper types.",
@@ -75,3 +75,6 @@ export const KIND_BLURB: Record<string, string> = {
   variable: "Runtime constants: events, styles, flags, defaults.",
   namespace: "Grouped declarations.",
 };
+
+export { stats, items, KIND_ICON, KINDS, kindName, KIND_BLURB };
+export type { Item, Section, Stats };
