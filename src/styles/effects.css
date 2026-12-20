@@ -49,12 +49,6 @@
   pointer-events: none;
   z-index: 60;
 }
-:root[data-fx="off"] header.header::before,
-:root[data-fx="off"] .tsd-hero-logo,
-:root[data-fx="off"] header.header::after,
-:root[data-fx="off"] .hero h1 {
-  animation: none !important;
-}
 
 .tsd-toasts {
   position: fixed;
@@ -74,8 +68,8 @@
   align-items: flex-start;
   padding: 0.75rem 0.85rem;
   border-radius: 1rem;
-  background: color-mix(in srgb, var(--sl-color-bg-nav) 88%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
+  background: var(--tsd-glass-bg);
+  backdrop-filter: var(--tsd-glass);
   border: 1px solid var(--sl-color-gray-5);
   box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.5);
   font-size: var(--sl-text-sm);
@@ -243,15 +237,6 @@
 @keyframes tsd-rainbow {
   to {
     filter: hue-rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tsd-hero-logo,
-  header.header::after,
-  .hero h1,
-  .tsd-egg {
-    animation: none !important;
   }
 }
 

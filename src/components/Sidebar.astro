@@ -44,17 +44,27 @@ const total = sidebar.flatMap(links).filter((l: any) => !isOverview(l)).length;
 
 <script>
   import { all, el, isTyping } from "../lib/dom";
+  import { liveFilter } from "../lib/filter";
   import { fillGroups, loadLinks } from "../lib/sidebar-links";
 
   interface SidebarLink {
     anchor: HTMLAnchorElement;
+    item: HTMLElement;
+    /** Groups the link sits in, from the inner one out: each of them counts it. */
+    groups: HTMLDetailsElement[];
     label: string;
     lower: string;
     marked: boolean;
   }
 
+  const groupsOf = (anchor: Element) => {
+    const found: HTMLDetailsElement[] = [];
+    for (let group = anchor.closest("[data-sb-group]"); group; group = group.parentElement!.closest("[data-sb-group]"))
+      found.push(group as HTMLDetailsElement);
+    return found;
+  };
+
   const labelOf = (anchor: Element) => anchor.querySelector<HTMLElement>(":scope > span")!;
-  const isShown = (anchor: Element) => !anchor.closest("li")?.hidden;
   const isOverview = (anchor: HTMLElement) => "overview" in anchor.dataset;
   const ignore = () => {};
 
@@ -89,24 +99,29 @@ const total = sidebar.flatMap(links).filter((l: any) => !isOverview(l)).length;
       if (anchors.length === links.length) return;
       links = anchors.map((anchor) => {
         const label = labelOf(anchor).textContent ?? "";
-        return { anchor, label, lower: label.toLowerCase(), marked: !!anchor.querySelector("mark") };
+        const item = anchor.closest("li") ?? anchor;
+        return { anchor, item, groups: groupsOf(anchor), label, lower: label.toLowerCase(), marked: !!anchor.querySelector("mark") };
       });
     }
 
+    /** Shows the links that contain `term` and counts them per group in the same pass. */
     function filterLinks(term: string) {
+      const counts = new Map<HTMLDetailsElement, number>();
       let shown = 0;
       for (const link of links) {
         const matches = !term || (link.lower.includes(term) && !isOverview(link.anchor));
-        (link.anchor.closest("li") ?? link.anchor).hidden = !matches;
+        if (link.item.hidden === matches) link.item.hidden = !matches;
         highlight(link, matches ? term : "");
-        if (matches) shown++;
+        if (!matches) continue;
+        shown++;
+        if (!isOverview(link.anchor)) for (const group of link.groups) counts.set(group, (counts.get(group) ?? 0) + 1);
       }
-      return shown;
+      return { shown, counts };
     }
 
-    function updateGroups(filtering: boolean) {
+    function updateGroups(filtering: boolean, counts: Map<HTMLDetailsElement, number>) {
       for (const group of groups) {
-        const shown = all("a:not([data-overview])", group).filter(isShown).length;
+        const shown = counts.get(group) ?? 0;
         const counter = group.querySelector<HTMLElement>(":scope > summary b")!;
         group.closest("li")!.hidden = filtering && !shown;
         group.open = filtering ? shown > 0 : openBefore.get(group)!;
@@ -124,8 +139,8 @@ const total = sidebar.flatMap(links).filter((l: any) => !isOverview(l)).length;
       if (!wasFiltering) for (const group of groups) openBefore.set(group, group.open);
 
       sidebar.classList.toggle("is-filtering", !!term);
-      const shown = filterLinks(term);
-      updateGroups(!!term);
+      const { shown, counts } = filterLinks(term);
+      updateGroups(!!term, counts);
       empty.hidden = !term || shown > 0;
       if (/^(parrot|kraa|🦜)$/.test(term)) window.TSDFun?.run("/parrot");
     }
@@ -140,26 +155,19 @@ const total = sidebar.flatMap(links).filter((l: any) => !isOverview(l)).length;
       if (hidden) pane.scrollTop += link.top - view.top - view.height / 3;
     }
 
-    let frame = 0;
+    liveFilter(input, applyFilter);
     input.addEventListener("input", () => {
       const command = input.value.trim().toLowerCase();
-      if (window.TSDFun?.commands.includes(command)) {
-        window.TSDFun.run(command);
-        input.value = "";
-        input.blur();
-      }
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(applyFilter);
+      if (!window.TSDFun?.commands.includes(command)) return;
+      window.TSDFun.run(command);
+      input.value = "";
+      input.blur();
     });
     input.addEventListener("keydown", async (e) => {
-      if (e.key === "Escape") {
-        input.value = "";
-        input.blur();
-        applyFilter();
-      } else if (e.key === "Enter") {
-        await applyFilter();
-        links.find(({ anchor }) => isShown(anchor) && !isOverview(anchor))?.anchor.click();
-      }
+      if (e.key === "Escape") input.blur();
+      if (e.key !== "Enter") return;
+      await applyFilter();
+      links.find((link) => !link.item.hidden && !isOverview(link.anchor))?.anchor.click();
     });
 
     // Fetched as soon as the visitor reaches for the sidebar, so a group opens without a delay

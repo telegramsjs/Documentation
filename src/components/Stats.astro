@@ -22,6 +22,8 @@ const { cells, animate = false } = Astro.props;
 </div>
 
 <script>
+  import { all } from "../lib/dom";
   import { countUp } from "../lib/filter";
-  document.querySelectorAll("[data-stats]").forEach(countUp);
+
+  all("[data-stats]").forEach(countUp);
 </script>

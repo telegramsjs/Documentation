@@ -1,13 +1,10 @@
 /* "On this page" bar on phones and tablets (Starlight MobileTableOfContents) */
 mobile-starlight-toc nav {
   border-top: 0;
-  background: color-mix(in srgb, var(--sl-color-bg-nav) 92%, transparent);
+  background: var(--tsd-glass-bg);
+  backdrop-filter: var(--tsd-glass);
+  -webkit-backdrop-filter: var(--tsd-glass);
   box-shadow: 0 10px 24px -18px rgb(0 0 0 / 0.6);
-}
-:root[data-perf="high"] mobile-starlight-toc nav {
-  background: color-mix(in srgb, var(--sl-color-bg-nav) 78%, transparent);
-  backdrop-filter: blur(10px) saturate(1.2);
-  -webkit-backdrop-filter: blur(10px) saturate(1.2);
 }
 
 /* Reading progress along the bottom edge; a plain line where scroll timelines are not supported */
@@ -126,14 +123,5 @@ mobile-starlight-toc nav {
   from {
     opacity: 0;
     transform: translateY(-4px);
-  }
-}
-:root[data-perf="low"] #starlight__mobile-toc *,
-:root[data-perf="low"] #starlight__mobile-toc summary::after {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  #starlight__mobile-toc * {
-    animation: none;
   }
 }

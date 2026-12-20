@@ -155,7 +155,7 @@ const tagline = section.pkg
 
 <script>
   import { all } from "../lib/dom";
-  import { words, letterOf, liveFilter, openFirstOnEnter, pressGroup } from "../lib/filter";
+  import { words, letterOf, liveFilter, showMatching, openFirstOnEnter, pressGroup } from "../lib/filter";
 
   const VIEW_KEY = "tsd:cat-view";
   const { read, write } = window.TSDSeason;
@@ -167,33 +167,36 @@ const tagline = section.pkg
     const empty = root.querySelector<HTMLElement>("[data-empty]")!;
     const elsewhere = root.querySelector<HTMLAnchorElement>("[data-elsewhere]")!;
     const groups = new Map(all("[data-letter-group]", root).map((g) => [g.dataset.letterGroup!, g]));
-    const rows = all<HTMLLIElement>("li", board).map((li) => {
+    // Cards come A→Z, so the index is the alphabetical order
+    const rows = all<HTMLLIElement>("li", board).map((li, index) => {
       const name = li.querySelector(".tsd-cat-name")!.textContent!;
-      return { li, name: name.toLowerCase(), letter: letterOf(name), size: Number(li.dataset.m), text: li.textContent!.toLowerCase() };
+      return { li, index, letter: letterOf(name), size: Number(li.dataset.m), text: li.textContent!.toLowerCase() };
     });
     const flat = board.querySelector<HTMLUListElement>("[data-flat]")!;
     flat.remove();
+    const letters = all("[data-letter]", root);
     let sort = "az";
+    let arranged = "az";
+
+    /** Moves the cards only when the order changes, not on every key press. */
+    const arrange = () => {
+      if (arranged === sort) return;
+      arranged = sort;
+      if (sort === "size") {
+        flat.append(...[...rows].sort((a, b) => b.size - a.size || a.index - b.index).map((r) => r.li));
+        board.append(flat);
+        return;
+      }
+      flat.remove();
+      for (const r of rows) groups.get(r.letter)!.querySelector("ul")!.append(r.li);
+    };
 
     const apply = () => {
       const terms = words(q.value);
-      let shown = 0;
-      for (const r of rows) {
-        r.li.hidden = !terms.every((t) => r.text.includes(t));
-        if (!r.li.hidden) shown++;
-      }
-      if (sort === "size") {
-        groups.forEach((g) => (g.hidden = true));
-        [...rows].sort((a, b) => b.size - a.size).forEach((r) => flat.appendChild(r.li));
-        board.appendChild(flat);
-      } else {
-        flat.remove();
-        [...rows].sort((a, b) => a.name.localeCompare(b.name)).forEach((r) => groups.get(r.letter)!.querySelector("ul")!.appendChild(r.li));
-        groups.forEach((g) => (g.hidden = all("li", g).every((li) => li.hidden)));
-      }
-      for (const a of all("[data-letter]", root)) a.classList.toggle("off", sort !== "az" || !!groups.get(a.dataset.letter!)?.hidden);
-      n.textContent = String(shown);
-      empty.hidden = shown > 0;
+      arrange();
+      showMatching(rows, (r) => terms.every((t) => r.text.includes(t)), n, empty);
+      for (const g of groups.values()) g.hidden = sort === "size" || all("li", g).every((li) => li.hidden);
+      for (const a of letters) a.classList.toggle("off", sort !== "az" || !!groups.get(a.dataset.letter!)?.hidden);
       elsewhere.href = `/api/?q=${encodeURIComponent(q.value)}`;
     };
 

@@ -26,6 +26,13 @@
   --tsd-glow-2: rgba(124, 92, 255, 0.28);
   --tsd-glow-3: rgba(247, 198, 47, 0.2);
   --tsd-badge: "";
+  /* Frosted glass only on fast devices: blurring what is behind costs a lot on weak ones */
+  --tsd-glass: none;
+  --tsd-glass-bg: var(--sl-color-bg-nav);
+}
+:root[data-perf="high"] {
+  --tsd-glass: blur(14px) saturate(1.4);
+  --tsd-glass-bg: color-mix(in srgb, var(--sl-color-bg-nav) 74%, transparent);
 }
 :root[data-theme="light"] {
   --sl-color-accent-low: #d9eefd;
@@ -71,8 +78,8 @@ body::before {
 }
 
 header.header {
-  background: color-mix(in srgb, var(--sl-color-bg-nav) 72%, transparent) !important;
-  backdrop-filter: blur(14px) saturate(1.5);
+  background: var(--tsd-glass-bg) !important;
+  backdrop-filter: var(--tsd-glass);
   border-bottom-color: transparent !important;
 }
 header.header::after {
@@ -516,31 +523,48 @@ header.header::after {
   }
 }
 
-:root:not([data-perf="high"]) header.header,
-:root:not([data-perf="high"]) .tsd-toast {
-  backdrop-filter: none;
-}
-:root:not([data-perf="high"]) header.header {
-  background: var(--sl-color-bg-nav) !important;
-}
-:root:not([data-perf="high"]) .tsd-toast {
-  background: var(--sl-color-bg-nav);
-}
-:root:not([data-perf="high"]) header.header::after,
-:root:not([data-perf="high"]) header.header::before,
-:root:not([data-perf="high"]) .hero h1 {
+/* Motion, in one place for the whole site */
+
+/* Effects switched off: no decorative loops */
+:root[data-fx="off"] :is(.tsd-hero-logo, .tsd-sb-season-emoji, .tsd-sb-season-spark, .tsd-donate-beat, .tsd-dock-plane, .tsd-tile),
+:root[data-fx="off"] .tsd-sb-nav a[aria-current="page"]::after {
   animation: none;
 }
-:root[data-perf="low"] .tsd-hero-logo,
-:root[data-perf="low"] .tsd-sb-season-emoji,
-:root[data-perf="low"] .tsd-sb-season-spark,
-:root[data-perf="low"] .tsd-sb-nav a[aria-current="page"]::after,
-:root[data-perf="low"] .tsd-egg,
-:root[data-perf="low"] .tsd-404-parrot {
-  animation: none !important;
+/* Gradients that slide across the whole width repaint every frame: fast devices only */
+:root:is([data-fx="off"], :not([data-perf="high"])) .hero h1,
+:root:is([data-fx="off"], :not([data-perf="high"])) header.header::before,
+:root:is([data-fx="off"], :not([data-perf="high"])) header.header::after {
+  animation: none;
+}
+/* Weak devices and "reduce motion": everything jumps straight to its final state */
+:root[data-perf="low"] *,
+:root[data-perf="low"] *::before,
+:root[data-perf="low"] *::after,
+:root[data-perf="low"] ::backdrop {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 :root[data-perf="low"] body::before {
   display: none;
+}
+
+/* Long API pages hold dozens of highlighted code blocks: the ones far off screen are not drawn */
+.sl-markdown-content .expressive-code {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 4.5rem;
 }
 
 :root.ec-missing .expressive-code pre {

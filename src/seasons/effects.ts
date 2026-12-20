@@ -281,6 +281,7 @@ class Engine {
 }
 
 let engine: Engine | null = null;
+let bugTimer = 0;
 const fx = () => (engine ??= new Engine());
 const top = (w: number) => ({ x: rand(-20, w + 20), y: -30 });
 const falling =
@@ -387,6 +388,7 @@ const PRESETS: Record<string, () => void> = {
       });
     }),
   bugs: () => {
+    if (bugTimer) return;
     const crawl = () => {
       if (!fxOn() || S.current().mode.fx !== "bugs" || all(".tsd-bug").length >= 3) return;
       const bug = el("button", {
@@ -409,7 +411,8 @@ const PRESETS: Record<string, () => void> = {
       document.body.appendChild(bug);
     };
     setTimeout(crawl, 1500);
-    setInterval(crawl, 9000);
+    // One timer for the whole visit: switching seasons back and forth must not start another one
+    bugTimer = window.setInterval(crawl, 9000);
   },
 };
 

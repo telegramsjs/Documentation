@@ -30,7 +30,7 @@ cli/                         CLI tsdocs (Node, ESM, без зависимост�
   lib/generate.mjs           generate(): парсинг + пакеты + запись дерева (writeIfChanged), changelog-страницы, coverage()
   lib/changelog.mjs          resolveChangelog / fetchChangelog (качает CHANGELOG.md с GitHub, если рядом с typings нет) / renderChangelog
   lib/i18n.mjs               подписи (kinds, бейджи) по языку
-  lib/files.mjs              findExisting, readPackageJson, writeIfChanged, toJson, toList
+  lib/files.mjs              findExisting, readPackageJson, writeIfChanged, toJson, toList, yamlStr, clip
 tsdocs.config.mjs            конфиг генератора: порядок input (../TelegramsJS-4/typings, ../telegramsjs/typings, ./typings, node_modules),
                              packages (@telegram.ts/types|formatters|collection: input, folder, label, sourceUrl, jsr)
 astro.config.mjs             Starlight: sidebar (Guide → Packages → API → Telegram), customCss, overrides компонентов, editLink
@@ -48,10 +48,10 @@ src/
     CategoryBoard.astro      индекс папки (classes, interfaces…) — карточки/список, фильтр
     SectionBoard.astro, HomeStats.astro, Stats.astro, KindIcon.astro, SearchField.astro, Empty.astro
   lib/data.ts                чтение src/generated/*.json (stats, items, KIND_ICON, KIND_BLURB)
-  lib/filter.ts              liveFilter для полей поиска, openFirstOnEnter, letterOf
+  lib/filter.ts              liveFilter, showMatching (скрыть/посчитать строки), openFirstOnEnter, letterOf, countUp
   lib/search-source.ts       подпись в углу результата поиска (Ctrl K): telegramsjs, пакет или Telegram Bot API — по адресу страницы
   lib/mobile-toc.ts          мобильное «On this page» открывается на текущем разделе (стили в styles/toc.css)
-  lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion
+  lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion, calm (слабое устройство / без эффектов)
   lib/sidebar.ts, sidebar-links.ts   закрытые группы сайдбара приходят без ссылок, их догружает fillGroups из generated/sidebar-links.json
   seasons/
     modes.ts                 сезоны/праздники (MODES: даты, цвета, fx, hat), paletteCss
@@ -83,6 +83,7 @@ public/                      favicon.png, logo.webp, logo-480.webp, _headers (к
 - `data-theme` light|dark, `data-theme-pref` light|dark|auto — переключатель темы.
 - `data-mode` — id сезона или `classic` (localStorage `tsd:classic=on`: без сезонов, эффектов и событий).
 - `data-fx` on|off (`tsd:fx`), `data-perf` low|mid|high (`tsd:perf`, авто-замер в sessionStorage `tsd:perf-auto`).
+- Что выключается на слабых устройствах — только в конце `theme.css` (блок «Motion»), размытие фона — переменные `--tsd-glass` / `--tsd-glass-bg`. В других файлах таких правил не добавлять.
 
 ## Деплой и подводные камни
 

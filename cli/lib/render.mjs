@@ -1,5 +1,5 @@
 import path from "node:path";
-import { yamlStr } from "./files.mjs";
+import { clip, yamlStr } from "./files.mjs";
 import { KIND_ORDER, KIND_FOLDERS, baseName, ctxFor } from "./model.mjs";
 
 const escHtml = (s) =>
@@ -34,8 +34,7 @@ const firstSentence = (text) => {
     .replace(/\s+/g, " ")
     .trim();
   const m = plain.match(/^(.{20,}?[.!?])(\s|$)/);
-  const s = m ? m[1] : plain;
-  return s.length > 180 ? s.slice(0, 177).trimEnd() + "…" : s;
+  return clip(m ? m[1] : plain, 180);
 };
 
 const KEYWORDS = new Set(
@@ -568,10 +567,10 @@ function packageIndex(s, L, href) {
         `  <TabItem label="${label}" icon="${icon}">\n    \`\`\`sh\n    ${cmd} ${name}\n    \`\`\`\n  </TabItem>`,
     );
   const sample = (pages) =>
-    pages
-      .slice(0, 4)
-      .map((p) => p.decl.name)
-      .join(", ") + (pages.length > 4 ? "…" : "");
+    listNames(
+      pages.map((p) => p.decl.name),
+      4,
+    );
   const body = s.single
     ? [`<CategoryBoard folder=${JSON.stringify(s.children[0].folder)} />`]
     : [
@@ -634,7 +633,7 @@ const oneLine = (s, max = 96) => {
     .replace(/^(export\s+)?(declare\s+)?/, "")
     .replace(/;\s*$/, "")
     .trim();
-  return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t;
+  return clip(t, max);
 };
 const listNames = (names, max = 5) => names.slice(0, max).join(", ") + (names.length > max ? ", …" : "");
 const shortName = (name) => name.split(".").pop();

@@ -7,6 +7,7 @@ import { getCollection } from "astro:content";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
+import { clip } from "../../../cli/lib/files.mjs";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -46,7 +47,7 @@ function wrap(text: string, maxChars: number, maxLines: number): string[] {
   }
   if (line) lines.push(line);
   const cut = lines.length > maxLines;
-  const kept = lines.slice(0, maxLines).map((l) => (l.length > maxChars ? l.slice(0, maxChars - 1) + "…" : l));
+  const kept = lines.slice(0, maxLines).map((l) => clip(l, maxChars));
   if (cut) kept[maxLines - 1] = kept[maxLines - 1].replace(/[\s,.;:]*\S*$/, "") + "…";
   return kept;
 }

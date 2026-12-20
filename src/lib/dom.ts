@@ -10,4 +10,10 @@ const isTyping = (t: EventTarget | null) =>
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export { all, setText, el, isTyping, reducedMotion };
+/** No motion for its own sake: "reduce motion", a weak device or effects switched off in the ✨ menu. */
+const calm = () => {
+  const { perf, fx } = document.documentElement.dataset;
+  return reducedMotion() || perf === "low" || fx === "off";
+};
+
+export { all, setText, el, isTyping, reducedMotion, calm };

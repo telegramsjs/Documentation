@@ -36,12 +36,11 @@ const copy = donateCopy();
 )}
 
 <script>
-  import { all, reducedMotion, setText } from "../lib/dom";
+  import { all, calm, setText } from "../lib/dom";
   import { donateCopy } from "../seasons/donate";
 
   const ROTATE_MS = 9000;
   const root = document.documentElement;
-  const still = () => reducedMotion() || root.dataset.fx === "off";
 
   let mode: string | undefined;
   let copy = donateCopy();
@@ -49,7 +48,7 @@ const copy = donateCopy();
 
   const line = () => {
     setText("[data-donate-line]", copy.lines[i]);
-    if (still()) return;
+    if (calm()) return;
     all("[data-donate-line]").forEach((e) =>
       e.animate(
         [
@@ -77,7 +76,7 @@ const copy = donateCopy();
     setText("[data-donate-line]", copy.lines[i]);
   }
 
-  const paused = () => document.hidden || still() || !!document.querySelector("[data-donate]:is(:hover, :focus-within)");
+  const paused = () => document.hidden || calm() || !!document.querySelector("[data-donate]:is(:hover, :focus-within)");
 
   sync();
   document.addEventListener("tsd:mode", sync);

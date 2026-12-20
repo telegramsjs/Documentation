@@ -161,15 +161,6 @@
     grid-column: 1 / -1;
   }
 }
-:root[data-fx="off"] .tsd-donate-beat,
-:root[data-perf="low"] .tsd-donate-beat {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tsd-donate-beat {
-    animation: none;
-  }
-}
 .tsd-toast-body a {
   width: max-content;
   margin-top: 0.25rem;

@@ -70,17 +70,19 @@ const origin = (g: string) => (g === "Library" ? "lib" : "tg");
 
 <script>
   import { all } from "../lib/dom";
-  import { words, liveFilter, openFirstOnEnter, pressGroup } from "../lib/filter";
+  import { words, liveFilter, showMatching, openFirstOnEnter, pressGroup } from "../lib/filter";
 
   all("[data-explorer]").forEach((root) => {
     const q = root.querySelector<HTMLInputElement>("[data-q]")!;
     const ul = root.querySelector<HTMLElement>("[data-list]")!;
     const out = root.querySelector<HTMLElement>("[data-n]")!;
     const empty = root.querySelector<HTMLElement>("[data-empty]")!;
-    const rows = [...ul.children].map((li) => {
+    // The page lists them A→Z, so the index is the alphabetical order (no slow localeCompare on every key)
+    const rows = [...ul.children].map((li, index) => {
       const a = li.querySelector("a")!;
       return {
         li: li as HTMLLIElement,
+        index,
         kind: a.dataset.kind!,
         origin: (li as HTMLElement).dataset.o!,
         name: a.querySelector("b")!.firstChild!.textContent!.trim().toLowerCase(),
@@ -92,19 +94,28 @@ const origin = (g: string) => (g === "Library" ? "lib" : "tg");
 
     const rank = (name: string, t: string) => (name === t ? 0 : name.startsWith(t) ? 1 : name.includes(t) ? 2 : 3);
 
+    /** Best matches of the first word on top. Only the shown rows move, and only when their order is wrong. */
+    function order(first: string) {
+      const shown = rows.filter((r) => !r.li.hidden);
+      const wanted = first
+        ? shown
+            .map((r) => ({ r, rank: rank(r.name, first) }))
+            .sort((a, b) => a.rank - b.rank || a.r.index - b.r.index)
+            .map(({ r }) => r.li)
+        : shown.map((r) => r.li);
+      const current = [...ul.children].filter((li) => !(li as HTMLElement).hidden);
+      if (wanted.some((li, i) => li !== current[i])) ul.append(...wanted);
+    }
+
     const apply = () => {
       const terms = words(q.value);
-      let shown = 0;
-      for (const r of rows) {
-        r.li.hidden = !((kind === "all" || r.kind === kind) && (!origin || r.origin === origin) && terms.every((t) => r.text.includes(t)));
-        if (!r.li.hidden) shown++;
-      }
-      if (terms.length)
-        [...rows]
-          .sort((a, b) => rank(a.name, terms[0]) - rank(b.name, terms[0]) || a.name.localeCompare(b.name))
-          .forEach((r) => ul.appendChild(r.li));
-      out.textContent = String(shown);
-      empty.hidden = shown > 0;
+      showMatching(
+        rows,
+        (r) => (kind === "all" || r.kind === kind) && (!origin || r.origin === origin) && terms.every((t) => r.text.includes(t)),
+        out,
+        empty,
+      );
+      order(terms[0] ?? "");
       const url = new URL(location.href);
       q.value ? url.searchParams.set("q", q.value) : url.searchParams.delete("q");
       history.replaceState(null, "", url);

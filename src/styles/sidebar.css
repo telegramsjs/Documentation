@@ -261,17 +261,6 @@
   border-color: #ff8a65;
   color: #ff8a65;
 }
-:root[data-fx="off"] .tsd-sb-season-spark,
-:root[data-fx="off"] .tsd-sb-season-emoji,
-:root[data-fx="off"] .tsd-sb-nav a[aria-current="page"]::after {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .tsd-sb-season-spark,
-  .tsd-sb-season-emoji {
-    animation: none;
-  }
-}
 
 .tsd-sb-items > li:has(> a[href$="/changelog/"]) {
   margin: 0.15rem 0 0.45rem;

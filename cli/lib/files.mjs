@@ -29,8 +29,11 @@ function writeIfChanged(file, content) {
   return true;
 }
 
+/** Cuts `text` to `max` characters, ending with "…". */
+const clip = (text, max) => (text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text);
+
 const yamlStr = (s) => JSON.stringify(String(s));
 
 const toJson = (data, pretty = true) => JSON.stringify(data, null, pretty ? 2 : undefined) + "\n";
 
-export { toList, findExisting, readPackageJson, writeIfChanged, yamlStr, toJson };
+export { toList, findExisting, readPackageJson, writeIfChanged, clip, yamlStr, toJson };
