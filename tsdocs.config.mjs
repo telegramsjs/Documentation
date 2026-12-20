@@ -12,6 +12,8 @@ export default {
   // Labels language: "en" | "ru" | "uk"
   lang: "en",
   sourceUrl: "https://github.com/Telegramsjs/telegramsjs/blob/main/typings/{file}#L{line}",
+  // The library on JSR: its downloads are counted on the Downloads page next to npm.
+  jsr: "@telegramts/telegramsjs",
   groupLabels: { telegram: "Telegram Bot API" },
   includeInternal: true,
   collapsed: true,

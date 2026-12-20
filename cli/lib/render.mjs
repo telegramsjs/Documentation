@@ -583,6 +583,7 @@ function packageIndex(s, L, href) {
   const lines = [
     `import { LinkCard, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";`,
     s.single && `import CategoryBoard from "@components/CategoryBoard.astro";`,
+    `import Downloads from "@components/Downloads.astro";`,
     "",
     `<p class="tsd-meta">${links.filter(Boolean).join(" ")}</p>`,
     "",
@@ -594,6 +595,10 @@ function packageIndex(s, L, href) {
     `**${kindSummary(s.pages, L)}**`,
     "",
     ...body,
+    "",
+    "## Downloads",
+    "",
+    `<Downloads package=${JSON.stringify(pkg.name)} />`,
   ].filter((l) => l !== false && l !== undefined);
   const head = frontmatter({
     title: pkg.label,

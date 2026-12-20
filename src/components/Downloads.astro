@@ -1,0 +1,237 @@
+---
+import { PERIODS, loadAll, only, renderDownloads, type Downloads } from "../lib/downloads";
+
+interface Props {
+  /** npm name: only this package. Without it, every package and the sum of them. */
+  package?: string;
+  /** Without the table of packages, with a link to the Downloads page: for the home page. */
+  compact?: boolean;
+}
+const { package: name, compact = false } = Astro.props;
+const names = name ? [name] : undefined;
+const PERIOD = 30;
+// The build keeps a copy, so the page shows numbers at once; the browser then asks the registries again
+const data: Downloads | null = await loadAll()
+  .then((all) => only(all, names))
+  .catch(() => null);
+const json = JSON.stringify({ names, compact, data }).replace(/</g, "\\u003c");
+---
+
+<div class="tsd-dl not-content" data-downloads>
+  <div class="tsd-dl-head">
+    <div class="tsd-dl-periods" role="group" aria-label="Period">
+      {PERIODS.map((p) => (
+        <button class="tsd-pill" type="button" data-period={p} aria-pressed={String(p === PERIOD)}>
+          {p} days
+        </button>
+      ))}
+    </div>
+    <small data-dl-updated>{data ? `Updated ${data.updated.slice(0, 10)}` : "Loading…"}</small>
+  </div>
+  <div class="tsd-dl-body" data-dl-body set:html={data ? renderDownloads(data, PERIOD, compact) : ""} />
+  {compact && (
+    <a class="tsd-dl-more" href="/downloads/">
+      Every package, npm and JSR →
+    </a>
+  )}
+  <script type="application/json" data-dl-data set:html={json} />
+</div>
+
+<script>
+  import { all } from "../lib/dom";
+  import { pressGroup } from "../lib/filter";
+  import { loadDownloads, renderDownloads, type Downloads, type Period } from "../lib/downloads";
+
+  for (const root of all("[data-downloads]")) {
+    const body = root.querySelector<HTMLElement>("[data-dl-body]")!;
+    const updated = root.querySelector<HTMLElement>("[data-dl-updated]")!;
+    const saved = JSON.parse(root.querySelector("[data-dl-data]")!.textContent!) as {
+      names?: string[];
+      compact: boolean;
+      data: Downloads | null;
+    };
+    let data = saved.data;
+    let period: Period = 30;
+
+    const show = () => {
+      if (data) body.innerHTML = renderDownloads(data, period, saved.compact);
+    };
+
+    pressGroup(root, "data-period", (value) => String((period = Number(value) as Period)), show);
+
+    loadDownloads(saved.names)
+      .then((fresh) => {
+        data = fresh;
+        updated.textContent = "Live";
+        show();
+      })
+      .catch(() => {
+        if (!data) updated.textContent = "The registries did not answer. Try again later.";
+      });
+  }
+</script>
+
+<style is:global>
+  .tsd-dl,
+  .tsd-dl-body {
+    display: grid;
+    /* minmax(0, …): the wide table scrolls inside its box instead of widening the page */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .tsd-dl {
+    margin-block: 1.25rem 2.5rem;
+  }
+  .tsd-dl-more {
+    justify-self: end;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .tsd-dl-more:hover {
+    text-decoration: underline;
+  }
+  .tsd-dl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .tsd-dl-periods {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .tsd-dl-head small {
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-dl .tsd-stats {
+    margin: 0;
+  }
+
+  .tsd-dl {
+    --npm: #cb3837;
+    --jsr: #f7c62f;
+  }
+  .tsd-dl-chart {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 0.6rem;
+    margin: 0;
+    padding: 1rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 1rem;
+    background: var(--tsd-surface);
+  }
+  .tsd-dl-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--sl-color-gray-3);
+    font: 0.7rem var(--sl-font-mono);
+    text-align: end;
+  }
+  .tsd-dl-chart svg {
+    width: 100%;
+    height: 11rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  .tsd-dl-chart rect.npm {
+    fill: var(--npm);
+  }
+  .tsd-dl-chart rect.jsr {
+    fill: var(--jsr);
+  }
+  .tsd-dl-chart rect.hit {
+    fill: transparent;
+  }
+  .tsd-dl-chart g:hover rect:not(.hit) {
+    opacity: 0.7;
+  }
+  .tsd-dl-chart figcaption {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.7rem;
+  }
+  .tsd-dl-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .tsd-dl-legend i {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 0.2rem;
+    background: var(--npm);
+  }
+  .tsd-dl-legend i.jsr {
+    margin-inline-start: 0.4rem;
+    background: var(--jsr);
+  }
+
+  .tsd-dl-table {
+    overflow-x: auto;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 1rem;
+  }
+  .tsd-dl-table table {
+    display: table;
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: var(--sl-text-sm);
+  }
+  .tsd-dl-table :is(th, td) {
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-bottom: 1px solid var(--sl-color-gray-6);
+    text-align: end;
+    white-space: nowrap;
+  }
+  .tsd-dl-table tr:last-child > * {
+    border-bottom: 0;
+  }
+  .tsd-dl-table thead th {
+    color: var(--sl-color-gray-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: var(--tsd-surface);
+  }
+  .tsd-dl-table :is(th[scope="row"], thead th:first-child) {
+    text-align: start;
+  }
+  .tsd-dl-table th[scope="row"] a {
+    font-family: var(--sl-font-mono);
+    text-decoration: none;
+  }
+  .tsd-dl-table small {
+    display: block;
+    font-size: 0.7rem;
+  }
+  .tsd-dl-table small a {
+    color: var(--sl-color-gray-3);
+  }
+  .tsd-dl-table td b {
+    display: block;
+  }
+  .tsd-dl-bar {
+    display: block;
+    width: var(--w);
+    height: 3px;
+    margin: 0.3rem 0 0 auto;
+    border-radius: 3px;
+    background: var(--tsd-gradient);
+  }
+  .tsd-dl-warn {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-sm);
+  }
+  @media (max-width: 40rem) {
+    .tsd-dl-chart svg {
+      height: 8rem;
+    }
+  }
+</style>

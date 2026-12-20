@@ -35,7 +35,7 @@ tsdocs.config.mjs            конфиг генератора: порядок i
                              packages (@telegram.ts/types|formatters|collection: input, folder, label, sourceUrl, jsr)
 astro.config.mjs             Starlight: sidebar (Guide → Packages → API → Telegram), customCss, overrides компонентов, editLink
 src/
-  content/docs/              index.mdx (главная, табы установки), guides/{introduction,getting-started,cli}.md, cookbook/*.mdx (рецепты), 404.md
+  content/docs/              index.mdx (главная, табы установки), guides/{introduction,getting-started,cli}.md, downloads.mdx, cookbook/*.mdx (рецепты), 404.md
   content.config.ts          коллекции Starlight
   components/                overrides Starlight и свои блоки:
     Head.astro               OG-картинки, boot-скрипт сезонов (seasons/runtime.js inline), импорт seasons/effects.ts
@@ -43,6 +43,7 @@ src/
     SeasonMenu.astro         меню ✨: «Seasons & events», эффекты, качество (perf), выбор сезона
     Sidebar.astro / SidebarNode.astro   свой сайдбар с фильтром, счётчиками и эмодзи
     SiteTitle.astro, Footer.astro, EditLink.astro (Edit this page + Report an issue)
+    Downloads.astro          скачивания npm + JSR: страница /downloads/, compact на главной, package="npm-имя" на странице пакета
     Donate.astro             донат (monobank): card — главная и над футером, pill — шапка; тексты меняются по сезону
     ApiExplorer.astro        /api/ — поиск по всем декларациям (generated/explorer.json)
     CategoryBoard.astro      индекс папки (classes, interfaces…) — карточки/список, фильтр
@@ -51,6 +52,7 @@ src/
   lib/filter.ts              liveFilter, showMatching (скрыть/посчитать строки), openFirstOnEnter, letterOf, countUp
   lib/search-source.ts       подпись в углу результата поиска (Ctrl K): telegramsjs, пакет или Telegram Bot API — по адресу страницы
   lib/mobile-toc.ts          мобильное «On this page» открывается на текущем разделе (стили в styles/toc.css)
+  lib/downloads.ts           loadDownloads (API npm и JSR, 90 дней; при сборке один раз на все страницы), renderDownloads — один HTML и при сборке, и в браузере
   lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion, calm (слабое устройство / без эффектов)
   lib/sidebar.ts, sidebar-links.ts   закрытые группы сайдбара приходят без ссылок, их догружает fillGroups из generated/sidebar-links.json
   seasons/

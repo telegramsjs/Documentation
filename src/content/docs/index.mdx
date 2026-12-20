@@ -19,6 +19,7 @@ hero:
 import { Card, CardGrid, LinkCard, Tabs, TabItem } from "@astrojs/starlight/components";
 import Donate from "../../components/Donate.astro";
 import HomeStats from "../../components/HomeStats.astro";
+import Downloads from "../../components/Downloads.astro";
 
 <HomeStats />
 
@@ -70,6 +71,12 @@ client.on("message", async (msg) => {
 
 client.login();
 ```
+
+## Downloads
+
+How many times telegramsjs and its packages were installed from npm and JSR.
+
+<Downloads compact />
 
 ## Why Telegramsjs
 

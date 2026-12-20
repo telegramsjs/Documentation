@@ -64,6 +64,7 @@ export default defineConfig({
             { label: "Getting started", slug: "guides/getting-started", attrs: { "data-emoji": "🚀" } },
             { label: "Docs CLI", slug: "guides/cli", attrs: { "data-emoji": "⌨️" } },
             { label: "Changelog", slug: "changelog", attrs: { "data-emoji": "📝" } },
+            { label: "Downloads", slug: "downloads", attrs: { "data-emoji": "📈" } },
           ],
         },
         {
