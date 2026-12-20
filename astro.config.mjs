@@ -35,6 +35,7 @@ export default defineConfig({
         "./src/styles/sidebar.css",
         "./src/styles/effects.css",
         "./src/styles/search.css",
+        "./src/styles/toc.css",
         "./src/styles/donate.css",
       ],
       components: {

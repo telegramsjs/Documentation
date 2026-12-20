@@ -50,6 +50,7 @@ src/
   lib/data.ts                чтение src/generated/*.json (stats, items, KIND_ICON, KIND_BLURB)
   lib/filter.ts              liveFilter для полей поиска, openFirstOnEnter, letterOf
   lib/search-source.ts       подпись в углу результата поиска (Ctrl K): telegramsjs, пакет или Telegram Bot API — по адресу страницы
+  lib/mobile-toc.ts          мобильное «On this page» открывается на текущем разделе (стили в styles/toc.css)
   lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion
   lib/sidebar.ts, sidebar-links.ts   закрытые группы сайдбара приходят без ссылок, их догружает fillGroups из generated/sidebar-links.json
   seasons/
@@ -59,7 +60,7 @@ src/
     donate.ts                DONATE_URL и тексты доната: COPY по id сезона + общие COMMON; команда /donate в effects.ts
     hats.ts                  SVG-шапки для логотипа
   pages/hats/[id].svg.ts;  pages/og/[...slug].jpg.ts (OG 1200×630)
-  styles/                    theme.css (цвета, hero, бейдж сезона), api.css (страницы API), sidebar.css, search.css, effects.css, donate.css
+  styles/                    theme.css (цвета, hero, бейдж сезона), api.css (страницы API), sidebar.css, search.css, effects.css, donate.css, toc.css (мобильное «On this page»)
 public/                      favicon.png, logo.webp, logo-480.webp, _headers (кеш Cloudflare), sw.js (офлайн и слабый интернет)
 .github/workflows/deploy.yml сборка + deploy в Cloudflare; sparse-checkout Telegramsjs/telegramsjs (typings, CHANGELOG) в ../telegramsjs
 ```
