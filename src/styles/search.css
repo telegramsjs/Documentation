@@ -170,6 +170,42 @@ site-search .dialog-frame {
 #starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title::before {
   background: var(--sl-color-accent);
 }
+/* Where the result comes from: the library, a package or the Telegram Bot API */
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+#starlight__search .pagefind-ui__result-link {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#starlight__search .pagefind-ui__result-title[data-source]::after {
+  content: attr(data-source);
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--source) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--source) 14%, transparent);
+  color: color-mix(in srgb, var(--source) 70%, var(--sl-color-white));
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+#starlight__search [data-source-kind="lib"] {
+  --source: var(--sl-color-accent);
+}
+#starlight__search [data-source-kind="tg"] {
+  --source: #2aa3ef;
+}
+#starlight__search [data-source-kind="pkg"] {
+  --source: #a78bfa;
+}
+#starlight__search [data-source-kind="doc"] {
+  --source: var(--sl-color-gray-3);
+}
 #starlight__search .pagefind-ui__result-excerpt {
   color: var(--sl-color-gray-2);
   display: -webkit-box;

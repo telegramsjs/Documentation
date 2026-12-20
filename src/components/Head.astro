@@ -26,4 +26,7 @@ const ogAlt = `${entry.data.title} — Telegramsjs documentation`;
 <script is:inline set:html={boot}></script>
 <script>
   import "../seasons/effects.ts";
+  import { watchSearch } from "../lib/search-source";
+
+  watchSearch();
 </script>

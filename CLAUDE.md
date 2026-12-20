@@ -49,6 +49,7 @@ src/
     SectionBoard.astro, HomeStats.astro, Stats.astro, KindIcon.astro, SearchField.astro, Empty.astro
   lib/data.ts                чтение src/generated/*.json (stats, items, KIND_ICON, KIND_BLURB)
   lib/filter.ts              liveFilter для полей поиска, openFirstOnEnter, letterOf
+  lib/search-source.ts       подпись в углу результата поиска (Ctrl K): telegramsjs, пакет или Telegram Bot API — по адресу страницы
   lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion
   lib/sidebar.ts, sidebar-links.ts   закрытые группы сайдбара приходят без ссылок, их догружает fillGroups из generated/sidebar-links.json
   seasons/
