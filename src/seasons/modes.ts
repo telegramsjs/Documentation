@@ -1,4 +1,5 @@
 import { hatUrl } from "./hats";
+import { emojiUrl } from "../lib/emoji";
 
 const AUTHOR = "Sempai";
 
@@ -210,6 +211,7 @@ function paletteCss(modes: Mode[] = MODES): string {
         `--tsd-c3:${m.colors[2]}`,
         `--tsd-badge:${str(m.badge)}`,
         `--tsd-emoji:${str(m.emoji)}`,
+        `--tsd-emoji-img:url(${emojiUrl(m.emoji)})`,
         `--tsd-hat:${hatUrl(m.hat)}`,
       ];
       let css = `:root[data-mode="${m.id}"]{${vars.filter(Boolean).join(";")}}`;

@@ -53,10 +53,11 @@ src/
   lib/search-source.ts       подпись в углу результата поиска (Ctrl K): telegramsjs, пакет или Telegram Bot API — по адресу страницы
   lib/mobile-toc.ts          мобильное «On this page» открывается на текущем разделе (стили в styles/toc.css)
   lib/downloads.ts           loadDownloads (API npm и JSR, 90 дней; при сборке один раз на все страницы), renderDownloads — один HTML и при сборке, и в браузере
+  lib/emoji.ts               3D-эмодзи Fluent с jsDelivr: emojiHtml (img, при ошибке обычный эмодзи), emojiUrl, setEmoji; иконки сайдбара — ICONS в SidebarNode.astro
   lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion, calm (слабое устройство / без эффектов)
   lib/sidebar.ts, sidebar-links.ts   закрытые группы сайдбара приходят без ссылок, их догружает fillGroups из generated/sidebar-links.json
   seasons/
-    modes.ts                 сезоны/праздники (MODES: даты, цвета, fx, hat), paletteCss
+    modes.ts                 сезоны/праздники (MODES: даты, цвета, fx, hat), paletteCss (+ --tsd-emoji-img для ::before/::after)
     runtime.js               inline-скрипт до отрисовки: data-mode / data-perf / data-fx на <html>; TSDSeason API
     effects.ts               canvas-эффекты, тосты, пасхалки, команды /start…, Konami, меню; classic-режим глушит всё
     donate.ts                DONATE_URL и тексты доната: COPY по id сезона + общие COMMON; команда /donate в effects.ts

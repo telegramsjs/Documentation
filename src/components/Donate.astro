@@ -1,5 +1,6 @@
 ---
 import { DONATE_URL, donateCopy } from "../seasons/donate";
+import { emojiHtml } from "../lib/emoji";
 
 interface Props {
   /** card: full block with rotating lines; pill: compact header button. */
@@ -12,17 +13,13 @@ const copy = donateCopy();
 
 {variant === "pill" ? (
   <a class="tsd-donate-pill" href={DONATE_URL} target="_blank" rel="noreferrer" title={copy.title} aria-label="Donate" data-donate-pill>
-    <span class="tsd-donate-beat" data-donate-emoji aria-hidden="true">
-      {copy.emoji}
-    </span>
+    <span class="tsd-donate-beat" data-donate-emoji data-emoji={copy.emoji} aria-hidden="true" set:html={emojiHtml(copy.emoji)} />
     <span class="tsd-donate-pill-text">Donate</span>
   </a>
 ) : (
   <aside class="tsd-donate not-content print:hidden" aria-label="Support the project" data-donate>
     <button type="button" class="tsd-donate-jar" data-donate-next aria-label="Show another message" title="Another one!">
-      <span class="tsd-donate-beat" data-donate-emoji aria-hidden="true">
-        {copy.emoji}
-      </span>
+      <span class="tsd-donate-beat" data-donate-emoji data-emoji={copy.emoji} aria-hidden="true" set:html={emojiHtml(copy.emoji)} />
     </button>
     <div class="tsd-donate-text">
       <strong data-donate-title>{copy.title}</strong>
@@ -38,6 +35,7 @@ const copy = donateCopy();
 <script>
   import { all, calm, setText } from "../lib/dom";
   import { donateCopy } from "../seasons/donate";
+  import { setEmoji } from "../lib/emoji";
 
   const ROTATE_MS = 9000;
   const root = document.documentElement;
@@ -69,7 +67,7 @@ const copy = donateCopy();
     mode = root.dataset.mode;
     copy = donateCopy(mode);
     i = Math.floor(Math.random() * (copy.seasonal || copy.lines.length));
-    setText("[data-donate-emoji]", copy.emoji);
+    setEmoji("[data-donate-emoji]", copy.emoji);
     setText("[data-donate-title]", copy.title);
     setText("[data-donate-cta]", copy.cta);
     all("[data-donate-pill]").forEach((e) => (e.title = copy.title));

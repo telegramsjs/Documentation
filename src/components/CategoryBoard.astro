@@ -330,7 +330,10 @@ const tagline = section.pkg
     gap: 2px;
   }
   .tsd-cat-sticker::before {
-    content: var(--tsd-emoji);
+    content: "";
+    width: 1.2em;
+    height: 1.2em;
+    background: var(--tsd-emoji-img) center / contain no-repeat;
     position: absolute;
     right: 1rem;
     bottom: -0.6rem;
@@ -476,7 +479,10 @@ const tagline = section.pkg
     pointer-events: none;
   }
   .tsd-cat-card::after {
-    content: var(--tsd-emoji);
+    content: "";
+    width: 1.2em;
+    height: 1.2em;
+    background: var(--tsd-emoji-img) center / contain no-repeat;
     position: absolute;
     right: 0.6rem;
     top: 0.5rem;

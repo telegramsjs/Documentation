@@ -107,6 +107,11 @@
   text-transform: uppercase;
   color: var(--sl-color-gray-3) !important;
 }
+/* The letters are small and spaced out: the picture keeps the size of an item icon */
+.tsd-sb-heading .tsd-emoji {
+  width: 1.15rem;
+  height: 1.15rem;
+}
 .tsd-sb-heading::after {
   content: "";
   flex: 1;
@@ -184,7 +189,10 @@
   transform: none;
 }
 .tsd-sb-nav a[aria-current="page"]::after {
-  content: var(--tsd-emoji);
+  content: "";
+  width: 1.2em;
+  height: 1.2em;
+  background: var(--tsd-emoji-img) center / contain no-repeat;
   font-size: 0.85rem;
   animation: tsd-wobble 2.4s ease-in-out infinite;
 }
@@ -218,7 +226,7 @@
 }
 .tsd-sb-group.sub > summary > i {
   width: 1.1rem;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 .tsd-sb-group > summary > b {
   font: 600 0.66rem/1 var(--sl-font);

@@ -523,6 +523,14 @@ header.header::after {
   }
 }
 
+/* Fluent 3D emoji from src/lib/emoji.ts: as big as the text around them */
+.tsd-emoji {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.25em;
+}
+
 /* Motion, in one place for the whole site */
 
 /* Effects switched off: no decorative loops */

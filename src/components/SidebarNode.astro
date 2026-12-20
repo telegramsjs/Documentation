@@ -1,6 +1,7 @@
 ---
 import SidebarRestorePoint from "@astrojs/starlight/components/SidebarRestorePoint.astro";
 import { isOverview, lazyKey, links } from "../lib/sidebar";
+import { emojiHtml } from "../lib/emoji";
 
 interface Props {
   entry: any;
@@ -8,11 +9,43 @@ interface Props {
 }
 const { entry, depth } = Astro.props;
 
-const ICONS: [RegExp, string][] = [
-  [/telegram/i, "✈️"],
-  [/guide/i, "📖"],
-  [/api/i, "🧩"],
-];
+// Sections and groups by label, lower case; the group labels come from the typings folders
+const ICONS: Record<string, string> = {
+  "guide": "📖",
+  "cookbook": "🧑‍🍳",
+  "packages": "📦",
+  "api reference": "🧩",
+  "telegram": "✈️",
+  "formatters": "🎨",
+  "collection": "🗃️",
+  "constants": "📌",
+  "parser": "🔍",
+  "utils": "🧰",
+  "telegram bot api": "🤖",
+  "telegram types": "🏷️",
+  "bot": "🤖",
+  "apimethodstypes": "⚙️",
+  "methods": "⚙️",
+  "botcommandtypes": "🕹️",
+  "inline": "🔎",
+  "inlinetypes": "🔎",
+  "invoicetypes": "🧾",
+  "language": "🌍",
+  "languagetypes": "🌍",
+  "managetypes": "🛡️",
+  "markup": "🔘",
+  "markuptypes": "🔘",
+  "message": "💬",
+  "messagetypes": "💬",
+  "passport": "🛂",
+  "passporttypes": "🛂",
+  "richmessage": "✨",
+  "richtypes": "✨",
+  "story": "📸",
+  "storytypes": "📸",
+  "telegramtypes": "📨",
+  "updatetypes": "🔔",
+};
 const flat = links(entry);
 const count = flat.filter((l) => !isOverview(l)).length;
 const kinds = new Set(flat.map((l) => l.attrs?.["data-kind"]).filter(Boolean));
@@ -22,9 +55,8 @@ const open = flat.some((l) => l.isCurrent) || !entry.collapsed;
 const lazy = !open && entry.entries?.[0] && lazyKey(entry.entries[0].href);
 const entries = lazy ? entry.entries.slice(0, 1) : entry.entries;
 const emoji =
-  entry.type === "link"
-    ? (entry.attrs?.["data-emoji"] ?? (isOverview(entry) ? "🗺️" : "📄"))
-    : (ICONS.find(([re]) => re.test(entry.label))?.[1] ?? "📄");
+  entry.type === "link" ? (entry.attrs?.["data-emoji"] ?? (isOverview(entry) ? "🗺️" : "📄")) : (ICONS[entry.label.toLowerCase()] ?? "📁");
+const icon = emojiHtml(emoji);
 const current = entry.isCurrent ? "page" : undefined;
 ---
 
@@ -36,14 +68,14 @@ const current = entry.isCurrent ? "page" : undefined;
     </a>
   ) : (
     <a class="tsd-sb-top" href={entry.href} aria-current={current}>
-      <i>{emoji}</i>
+      <i set:html={icon} />
       <span>{entry.label}</span>
     </a>
   )
 ) : depth === 0 ? (
   <section class="tsd-sb-section" data-sb-section>
     <h2 class="tsd-sb-heading">
-      <i>{emoji}</i>
+      <i set:html={icon} />
       {entry.label}
     </h2>
     <ul>
@@ -57,7 +89,7 @@ const current = entry.isCurrent ? "page" : undefined;
 ) : (
   <details class:list={["tsd-sb-group", { sub: depth >= 2 }]} open={open} data-sb-group>
     <summary data-kind={kind}>
-      {!kind && <i>{emoji}</i>}
+      {!kind && <i set:html={icon} />}
       <span>{entry.label}</span>
       <b data-total={count}>{count}</b>
     </summary>

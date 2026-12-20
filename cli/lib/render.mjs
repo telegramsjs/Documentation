@@ -815,7 +815,7 @@ function renderIndexes(index, config, L, meta, packages = []) {
   };
   const changelogItem = (pkg) =>
     pkg.changelog
-      ? [{ label: "Changelog", slug: `${config.packagesBasePath}/${pkg.folder}/changelog`, attrs: { "data-emoji": "📝" } }]
+      ? [{ label: "Changelog", slug: `${config.packagesBasePath}/${pkg.folder}/changelog`, attrs: { "data-emoji": "📜" } }]
       : [];
 
   // Keyed, so that config.sidebarSections can move groups into a section of their own

@@ -1,5 +1,6 @@
 import { all, el, isTyping, setText } from "../lib/dom";
 import { DONATE_URL, donateCopy } from "./donate";
+import { setEmoji } from "../lib/emoji";
 
 type Mode = { id: string; emoji: string; label: string; greeting: string; hint: string; fx: string };
 type Season = {
@@ -719,7 +720,7 @@ function menus() {
   const sync = () => {
     const { id, auto, chosen, mode } = S.current();
     const off = classic();
-    setText("[data-tsd-emoji]", off ? "✨" : mode.emoji);
+    setEmoji("[data-tsd-emoji]", off ? "✨" : mode.emoji);
     setText("[data-tsd-label]", off ? "Classic" : mode.label);
     setText("[data-tsd-greeting]", off ? "Seasonal themes and events are turned off." : mode.greeting);
     setText("[data-tsd-hint]", off ? "" : mode.hint);

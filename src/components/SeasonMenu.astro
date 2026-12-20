@@ -1,5 +1,6 @@
 ---
 import { MODES } from "../seasons/modes";
+import { emojiHtml } from "../lib/emoji";
 
 const id = `tsd-season-${Math.random().toString(36).slice(2, 8)}`;
 ---
@@ -57,7 +58,7 @@ const id = `tsd-season-${Math.random().toString(36).slice(2, 8)}`;
       <div class="tsd-season-grid" role="group" aria-label="Preview a season">
         {MODES.map((m) => (
           <button type="button" data-mode-choice={m.id} title={m.label}>
-            <span class="e">{m.emoji}</span>
+            <span class="e" set:html={emojiHtml(m.emoji)} />
             <span class="l">{m.short}</span>
           </button>
         ))}

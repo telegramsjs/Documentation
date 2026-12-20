@@ -1,8 +1,10 @@
 // Weak or lost connection: pages that were opened once stay readable.
 const PAGES = "tsd-pages-v1";
 const ASSETS = "tsd-assets-v1";
-const LIMIT = { [PAGES]: 60, [ASSETS]: 120 };
+const LIMIT = { [PAGES]: 60, [ASSETS]: 200 };
 const SLOW_MS = 4000;
+// The 3D emoji of src/lib/emoji.ts: a pinned version, so a saved copy never goes stale
+const EMOJI = "https://cdn.jsdelivr.net/npm/@lobehub/fluent-emoji-3d@";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) =>
@@ -15,7 +17,7 @@ self.addEventListener("activate", (e) =>
 );
 
 async function save(name, request, response) {
-  if (!response.ok || response.redirected || response.type !== "basic") return;
+  if (!response.ok || response.redirected || !["basic", "cors"].includes(response.type)) return;
   const cache = await caches.open(name);
   // Deleted first, so that the order of the keys is the order of use
   await cache.delete(request);
@@ -54,16 +56,20 @@ async function page(e) {
 }
 
 async function asset(e) {
-  const saved = await caches.match(e.request);
+  // CSS backgrounds ask without CORS, <img crossorigin> with it: one CORS request serves and saves both
+  const request = e.request.url.startsWith(EMOJI) ? new Request(e.request.url, { mode: "cors", credentials: "omit" }) : e.request;
+  const saved = await caches.match(request.url);
   if (saved) return saved;
-  const response = await fetch(e.request);
-  e.waitUntil(save(ASSETS, e.request, response.clone()));
+  const response = await fetch(request);
+  e.waitUntil(save(ASSETS, request.url, response.clone()));
   return response;
 }
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  if (e.request.method !== "GET") return;
+  if (e.request.url.startsWith(EMOJI)) return e.respondWith(asset(e));
+  if (url.origin !== location.origin) return;
   if (e.request.mode === "navigate") e.respondWith(page(e));
   else if (/^\/(_astro|hats)\/|^\/(logo|favicon)/.test(url.pathname)) e.respondWith(asset(e));
 });
