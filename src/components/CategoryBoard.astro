@@ -142,6 +142,8 @@ const tagline = section.pkg
         </ul>
       </section>
     ))}
+    {/* Filled by the script when sorted by size; rendered here so that it gets the scoped styles */}
+    <ul class="tsd-cat-flat" data-flat></ul>
   </div>
   <Empty>
     No match in <b>{section.label}</b>.{" "}
@@ -152,7 +154,7 @@ const tagline = section.pkg
 </div>
 
 <script>
-  import { all, el } from "../lib/dom";
+  import { all } from "../lib/dom";
   import { words, letterOf, liveFilter, openFirstOnEnter, pressGroup } from "../lib/filter";
 
   const VIEW_KEY = "tsd:cat-view";
@@ -169,7 +171,8 @@ const tagline = section.pkg
       const name = li.querySelector(".tsd-cat-name")!.textContent!;
       return { li, name: name.toLowerCase(), letter: letterOf(name), size: Number(li.dataset.m), text: li.textContent!.toLowerCase() };
     });
-    const flat = el("ul", { className: "tsd-cat-flat" });
+    const flat = board.querySelector<HTMLUListElement>("[data-flat]")!;
+    flat.remove();
     let sort = "az";
 
     const apply = () => {
