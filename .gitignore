@@ -10,3 +10,6 @@ src/generated/
 
 # tokens of the examples
 .env
+
+# Claude Code project notes
+CLAUDE.md
