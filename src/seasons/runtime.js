@@ -148,6 +148,17 @@
     return c;
   }
 
+  // One listener for every 3D emoji of src/lib/emoji.ts (errors do not bubble, so it listens while they go down)
+  if (g.document)
+    g.document.addEventListener(
+      "error",
+      function (e) {
+        var img = e.target;
+        if (img.classList && img.classList.contains("tsd-emoji")) img.replaceWith(img.alt);
+      },
+      true,
+    );
+
   g.TSDSeason = {
     MODES: MODES,
     detect: detect,

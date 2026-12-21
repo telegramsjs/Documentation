@@ -14,7 +14,7 @@ const PERIOD = 30;
 const data: Downloads | null = await loadAll()
   .then((all) => only(all, names))
   .catch(() => null);
-const json = JSON.stringify({ names, compact, data }).replace(/</g, "\\u003c");
+const json = JSON.stringify({ names, compact, period: PERIOD, data }).replace(/</g, "\\u003c");
 ---
 
 <div class="tsd-dl not-content" data-downloads>
@@ -38,9 +38,25 @@ const json = JSON.stringify({ names, compact, data }).replace(/</g, "\\u003c");
 </div>
 
 <script>
-  import { all } from "../lib/dom";
+  import { all, onVisible } from "../lib/dom";
   import { pressGroup } from "../lib/filter";
   import { loadDownloads, renderDownloads, type Downloads, type Period } from "../lib/downloads";
+
+  // The registries count a day only once it is over: one request an hour is plenty, and the tab keeps the answer
+  const FRESH_MS = 60 * 60 * 1000;
+  const { read, write } = window.TSDSeason;
+
+  function recent(key: string): Downloads | null {
+    const data = JSON.parse(read("sessionStorage", key) ?? "null") as Downloads | null;
+    return data && Date.now() - Date.parse(data.updated) < FRESH_MS ? data : null;
+  }
+
+  async function fresh(names?: string[]) {
+    const key = `tsd:downloads:${names ?? "all"}`;
+    const data = recent(key) ?? (await loadDownloads(names));
+    write("sessionStorage", key, JSON.stringify(data));
+    return data;
+  }
 
   for (const root of all("[data-downloads]")) {
     const body = root.querySelector<HTMLElement>("[data-dl-body]")!;
@@ -48,10 +64,11 @@ const json = JSON.stringify({ names, compact, data }).replace(/</g, "\\u003c");
     const saved = JSON.parse(root.querySelector("[data-dl-data]")!.textContent!) as {
       names?: string[];
       compact: boolean;
+      period: Period;
       data: Downloads | null;
     };
     let data = saved.data;
-    let period: Period = 30;
+    let { period } = saved;
 
     const show = () => {
       if (data) body.innerHTML = renderDownloads(data, period, saved.compact);
@@ -59,15 +76,20 @@ const json = JSON.stringify({ names, compact, data }).replace(/</g, "\\u003c");
 
     pressGroup(root, "data-period", (value) => String((period = Number(value) as Period)), show);
 
-    loadDownloads(saved.names)
-      .then((fresh) => {
-        data = fresh;
-        updated.textContent = "Live";
-        show();
-      })
-      .catch(() => {
-        if (!data) updated.textContent = "The registries did not answer. Try again later.";
-      });
+    const refresh = () =>
+      fresh(saved.names)
+        .then((live) => {
+          data = live;
+          updated.textContent = "Live";
+          show();
+        })
+        .catch(() => {
+          if (!data) updated.textContent = "The registries did not answer. Try again later.";
+        });
+
+    // A weak device or a slow, metered connection keeps the numbers of the build, unless there are none
+    if (data && document.documentElement.dataset.perf === "low") continue;
+    onVisible(root, refresh);
   }
 </script>
 

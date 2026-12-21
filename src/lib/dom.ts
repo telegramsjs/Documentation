@@ -16,4 +16,17 @@ const calm = () => {
   return reducedMotion() || perf === "low" || fx === "off";
 };
 
-export { all, setText, el, isTyping, reducedMotion, calm };
+/** Runs once, when the element comes near the screen: work for the parts of a page nobody scrolls to is skipped. */
+function onVisible(element: Element, run: () => void) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      observer.disconnect();
+      run();
+    },
+    { rootMargin: "300px" },
+  );
+  observer.observe(element);
+}
+
+export { all, setText, el, isTyping, reducedMotion, calm, onVisible };

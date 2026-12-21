@@ -84,7 +84,6 @@ const loadAll = () => (everything ??= loadDownloads());
 const only = (data: Downloads, names?: string[]) =>
   names ? { ...data, packages: data.packages.filter((p) => names.includes(p.npm)) } : data;
 
-const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const format = (n: number) => n.toLocaleString("en-US");
 const compact = (n: number) => n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : 0);
@@ -124,7 +123,8 @@ function chart(data: Downloads, days: string[]) {
 function table(data: Downloads, days: string[]) {
   const rows = data.packages.map((p) => ({ ...p, total: sum(p.fromNpm, days) + sum(p.fromJsr, days) }));
   const top = Math.max(1, ...rows.map((r) => r.total));
-  const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${escapeHtml(text)}</a>`;
+  // The names come from tsdocs.config.mjs, not from the registries
+  const link = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   const body = rows
     .sort((a, b) => b.total - a.total)
     .map(

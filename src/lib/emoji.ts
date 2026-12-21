@@ -7,9 +7,9 @@ const codeOf = (char: string) => [...char].map((c) => c.codePointAt(0)!.toString
 
 const emojiUrl = (char: string) => `${CDN}${codeOf(char)}.webp`;
 
-/** The 3D picture of an emoji; the plain emoji comes back if the picture does not load. */
+/** The 3D picture of an emoji; runtime.js puts the plain emoji back if the picture does not load. */
 const emojiHtml = (char: string) =>
-  `<img class="tsd-emoji" src="${emojiUrl(char)}" alt="${char}" width="64" height="64" loading="lazy" decoding="async" crossorigin="anonymous" onerror="this.replaceWith(this.alt)">`;
+  `<img class="tsd-emoji" src="${emojiUrl(char)}" alt="${char}" width="64" height="64" loading="lazy" decoding="async" crossorigin="anonymous">`;
 
 /** Puts the emoji into every element of the selector; an element that already shows it is left as it is. */
 function setEmoji(selector: string, char: string) {

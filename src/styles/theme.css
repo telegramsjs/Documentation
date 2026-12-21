@@ -523,6 +523,17 @@ header.header::after {
   }
 }
 
+/* The season emoji drawn by CSS: --tsd-emoji-img comes from paletteCss, every place sets only its size and position */
+.tsd-sb-nav a[aria-current="page"]::after,
+.tsd-cat-sticker::before,
+.tsd-cat-card::after,
+.tsd-tile-sticker::after {
+  content: "";
+  width: 1.2em;
+  height: 1.2em;
+  background: var(--tsd-emoji-img) center / contain no-repeat;
+}
+
 /* Fluent 3D emoji from src/lib/emoji.ts: as big as the text around them */
 .tsd-emoji {
   display: inline-block;

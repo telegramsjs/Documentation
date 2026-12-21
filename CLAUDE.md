@@ -52,9 +52,9 @@ src/
   lib/filter.ts              liveFilter, showMatching (скрыть/посчитать строки), openFirstOnEnter, letterOf, countUp
   lib/search-source.ts       подпись в углу результата поиска (Ctrl K): telegramsjs, пакет или Telegram Bot API — по адресу страницы
   lib/mobile-toc.ts          мобильное «On this page» открывается на текущем разделе (стили в styles/toc.css)
-  lib/downloads.ts           loadDownloads (API npm и JSR, 90 дней; при сборке один раз на все страницы), renderDownloads — один HTML и при сборке, и в браузере
-  lib/emoji.ts               3D-эмодзи Fluent с jsDelivr: emojiHtml (img, при ошибке обычный эмодзи), emojiUrl, setEmoji; иконки сайдбара — ICONS в SidebarNode.astro
-  lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion, calm (слабое устройство / без эффектов)
+  lib/downloads.ts           loadDownloads (API npm и JSR, 90 дней; при сборке один раз на все страницы), renderDownloads — один HTML и при сборке, и в браузере; в браузере обновление при показе блока, кеш в sessionStorage на час, в lite — без запросов
+  lib/emoji.ts               3D-эмодзи Fluent с jsDelivr: emojiHtml (img; при ошибке runtime.js возвращает обычный эмодзи), emojiUrl, setEmoji; иконки сайдбара — ICONS в SidebarNode.astro
+  lib/dom.ts                 общие помощники для браузера: all, el, setText, isTyping, reducedMotion, calm (слабое устройство / без эффектов), onVisible (работа только когда блок у экрана)
   lib/sidebar.ts, sidebar-links.ts   закрытые группы сайдбара приходят без ссылок, их догружает fillGroups из generated/sidebar-links.json
   seasons/
     modes.ts                 сезоны/праздники (MODES: даты, цвета, fx, hat), paletteCss (+ --tsd-emoji-img для ::before/::after)

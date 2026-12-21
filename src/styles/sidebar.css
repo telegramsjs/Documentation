@@ -189,10 +189,6 @@
   transform: none;
 }
 .tsd-sb-nav a[aria-current="page"]::after {
-  content: "";
-  width: 1.2em;
-  height: 1.2em;
-  background: var(--tsd-emoji-img) center / contain no-repeat;
   font-size: 0.85rem;
   animation: tsd-wobble 2.4s ease-in-out infinite;
 }
