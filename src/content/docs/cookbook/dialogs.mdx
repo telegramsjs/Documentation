@@ -1,21 +1,69 @@
 ---
 title: Dialogs
-description: Ask questions one by one and wait for the answers.
+description: Ask questions one by one, check the answers and stop on /cancel or silence.
 ---
 
 import { Code } from "@astrojs/starlight/components";
 import code from "../../../../examples/dialog.js?raw";
 
-`msg.awaitMessage()` waits for the next message in the chat that passes the `filter`. With it a dialog reads like ordinary code, from top to bottom. `/order` asks for a name and a number, checks the number and repeats the question if it is wrong.
+A dialog is several questions in a row: the bot asks, waits for the answer and only then goes on. With `msg.awaitMessage()` it reads like ordinary code, from top to bottom.
+
+This is how `/order` looks in the chat:
+
+```txt
+You: /order
+Bot: What is your name? Send /cancel to stop.
+You: Ann
+Bot: How many pizzas, from 1 to 10?
+You: a lot
+Bot: That is not a number from 1 to 10.
+Bot: How many pizzas, from 1 to 10?
+You: 3
+Bot: Done, Ann! Pizzas in the order: 3 🍕
+```
 
 <Code code={code} lang="js" title="dialog.js" />
 
+## Step by step
+
+**1. Ask and wait.** `ask()` sends the question and waits for one message in the same chat. `await` stops only this dialog: the bot keeps answering other people.
+
+```js
+const [answers] = await msg.awaitMessage({
+```
+
+The method returns a pair: a [collection](/packages/collection/) with the messages and the reason why the waiting ended. Only the first is needed here. If a minute has passed, the collection is empty.
+
+**2. Skip the messages of others.** In a group anyone can write between the question and the answer. The `filter` accepts only the user who started the dialog, and `isAnswer()` skips photos and other commands.
+
+**3. Leave the dialog.** For both `/cancel` and silence `ask()` returns `null`. One check after each question is enough:
+
+```js
+if (!name) return "The order is cancelled.";
+```
+
+**4. Check the answer.** Users write anything, so `askCount()` repeats the question in a loop until it gets a whole number from 1 to 10.
+
+**5. Don't start twice.** `busy` remembers who is answering now. `finally` removes the user from it in any case, even after an error. Otherwise the user could never order again.
+
+## Add your own question
+
+Put one more `ask()` into `takeOrder()`:
+
+```js title="dialog.js" ins={4-5}
+const count = await askCount(msg);
+if (!count) return "The order is cancelled.";
+
+const address = await ask(msg, "Where should we bring it?");
+if (!address) return "The order is cancelled.";
+```
+
 ## Good to know
 
-- The `filter` compares the author. Without it, in a group the bot would take an answer from anyone.
-- `time` is how long to wait, in milliseconds. After that the collection is empty.
-- The dialog lives in memory and is lost on restart. For long forms save each answer to a database.
-- To collect several messages or presses, use [`MessageCollector`](/api/classes/message-collector/) and [`InlineKeyboardCollector`](/api/classes/inline-keyboard-collector/).
+- `time` is in milliseconds. The default is 60 000, one minute.
+- The dialog lives in memory and is lost on a restart. For long forms save each answer to a database.
+- To collect several messages at once, use [`awaitMessages()`](/api/classes/message/) or [`MessageCollector`](/api/classes/message-collector/).
+- To answer with buttons instead of text, use `awaitMessageComponent()` from the [keyboards recipe](/cookbook/keyboards/).
 
 ## Run it
 

@@ -70,6 +70,7 @@ const current = entry.isCurrent ? "page" : undefined;
     <a class="tsd-sb-top" href={entry.href} aria-current={current}>
       <i set:html={icon} />
       <span>{entry.label}</span>
+      {entry.badge && <em class={entry.badge.variant}>{entry.badge.text}</em>}
     </a>
   )
 ) : depth === 0 ? (

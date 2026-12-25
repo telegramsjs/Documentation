@@ -14,6 +14,9 @@ export default {
   sourceUrl: "https://github.com/Telegramsjs/telegramsjs/blob/main/typings/{file}#L{line}",
   // The library on JSR: its downloads are counted on the Downloads page next to npm.
   jsr: "@telegramts/telegramsjs",
+  // Badge "new 4.18.0": everything in the typings that the baseline (the previous version) doesn't have.
+  // On the next release: `npm run docs:baseline` with the released typings (for a package add its name), then raise `version`.
+  newIn: { version: "4.18.0", baseline: "api-baseline.json" },
   groupLabels: { telegram: "Telegram Bot API" },
   includeInternal: true,
   collapsed: true,
@@ -46,6 +49,9 @@ export default {
       label: "Collection",
       sourceUrl: "https://github.com/telegramsjs/collection/blob/main/src/{file}#L{line}",
       jsr: "@telegramts/collection",
+      // All pages in one folder, without a section per source file
+      flat: true,
+      newIn: { version: "2.2.0", baseline: "api-baseline-collection.json" },
     },
   },
 };

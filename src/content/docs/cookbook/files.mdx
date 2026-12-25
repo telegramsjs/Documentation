@@ -1,20 +1,67 @@
 ---
 title: Files
-description: Send files by URL or from memory and download files from users.
+description: Send files from the internet, memory and disk, and download files from users.
 ---
 
 import { Code } from "@astrojs/starlight/components";
 import code from "../../../../examples/files.js?raw";
 
-`/photo` sends a picture by URL, `/report` creates a text file in memory. Send the bot any file, and it downloads the file and replies with its size.
+`/photo` sends a picture from the internet, `/report` a file created in the code, `/source` a file from the disk. Send the bot any file as a document, and it downloads the file and replies with its size.
 
 <Code code={code} lang="js" title="files.js" />
 
+## Step by step
+
+### Send a file
+
+All methods, `sendPhoto()`, `sendDocument()`, `sendVideo()` and others, take the file in the same way:
+
+| Where the file is               | What to pass                                            |
+| ------------------------------- | ------------------------------------------------------- |
+| In the internet                 | `"https://example.com/cat.jpg"`                         |
+| Already on the Telegram servers | its `file_id`, for example `msg.document.id`            |
+| On your disk                    | `{ source: { media: "./cat.jpg" } }`                    |
+| In the memory                   | `{ source: { media: buffer, filename: "report.txt" } }` |
+| In a stream                     | `createReadStream("./video.mp4")`                       |
+
+:::caution
+A plain string is never read from the disk: `sendPhoto("./cat.jpg")` doesn't send your file. This protects the server, because a text from a user can't make the bot send a private file. Pass a path only inside `source.media`.
+:::
+
+**A file from the memory** needs a `filename`: a `Buffer` has no name of its own, and the user would see a file without a clear name and type.
+
+```js
+await msg.chat.sendDocument({ source: { media: report, filename: "report.txt" } });
+```
+
+**A file from the disk** already has a name. If the file doesn't exist, the request fails with the error `FILE_NOT_FOUND`.
+
+### Receive a file
+
+**1. Find the file in the message.** A document is in `msg.document`. A photo, a video or a voice message is in its own field, see [`Message`](/api/classes/message/).
+
+**2. Check the size.** A bot can't download files larger than 20 MB. It is better to tell the user right away than to fail with an error.
+
+**3. Download.** `download()` returns the whole file as a `Buffer`. `maxSize` stops the download if the file turns out to be larger.
+
+```js
+const data = await file.download({ maxSize: MAX_SIZE }); // a Buffer with the content
+```
+
+To save the file to the disk, use `write()`. The type `"stream"` writes it piece by piece and doesn't keep a large file in memory:
+
+```js
+await file.write("./uploads/42.pdf", "stream");
+```
+
+Choose the name of the file yourself. A name sent by the user may contain `../` and lead to another folder.
+
 ## Good to know
 
-- Files can be sent as a URL, a `Buffer`, a stream, a path on the disk or a `file_id` of a file that Telegram already has.
-- A bot can upload files up to 50 MB and download files up to 20 MB.
-- `msg.document.write("file.pdf")` saves the file to the disk. Don't use the file name sent by the user as a path.
+- A bot can send files up to 50 MB and download files up to 20 MB.
+- To send the same file many times, save its `file_id` after the first time: nothing is uploaded again.
+- An album arrives as several messages with the same `mediaGroupId`. The [update guide](/guides/update-4-18/#collect-an-album) shows how to answer it once.
+- `sendPhoto()` compresses pictures. To keep the quality, send the picture with `sendDocument()`.
 
 ## Run it
 

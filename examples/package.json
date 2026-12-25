@@ -10,12 +10,17 @@
     "dialog": "node dialog.js",
     "files": "node files.js",
     "errors": "node errors.js",
-    "stars": "node stars.js"
+    "stars": "node stars.js",
+    "invites": "node invites.js",
+    "stickers": "node stickers.js",
+    "channels": "node channels.js",
+    "cooldown": "node cooldown.js"
   },
   "engines": {
     "node": ">=20.12"
   },
   "dependencies": {
-    "telegramsjs": "^4.16.0"
+    "@telegram.ts/collection": "^2.2.0",
+    "telegramsjs": "^4.18.0"
   }
 }

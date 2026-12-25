@@ -1,0 +1,63 @@
+---
+title: Cooldowns and memory
+description: Let a command be used once in a while and keep data in memory without filling it up.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/cooldown.js?raw";
+
+<p class="tsd-member-meta">
+  <span class="tsd-badge tsd-badge-new">new collection 2.2.0</span>
+</p>
+
+`/bonus` gives 10 coins, but not more often than once in 30 seconds. `/top` shows the five richest users.
+
+The example stores users in a [`LimitedCollection`](/packages/collection/limited-collection/), a new class of [`@telegram.ts/collection`](/packages/collection/) 2.2. It is a `Map` with a limit: when it is full, a new entry removes the oldest one.
+
+```txt
+You: /bonus
+Bot: +10 coins! You have 10.
+You: /bonus
+Bot: Come back in 27 s.
+```
+
+<Code code={code} lang="js" title="cooldown.js" />
+
+## Step by step
+
+**1. Limit the memory.** An ordinary `Map` grows with every new user and never gets smaller. After months of work it can take all the memory of the server. `maxSize` sets the limit once:
+
+```js
+const users = new LimitedCollection({ maxSize: 10_000 });
+```
+
+**2. Find the user.** `??` creates a new record if there is none. `takenAt: 0` means that the user has never taken the bonus, so the first `/bonus` works at once.
+
+**3. Count the time that is left.** The time of the last bonus plus the pause minus the current time. If the number is greater than zero, it is too early.
+
+**4. Build the top.** A collection has the methods of an array. `toSorted()` returns a sorted copy. `sort()` would change the order of the collection itself, and then the wrong users would be removed first.
+
+## Keep the important entries
+
+`keepOverLimit` protects entries from being removed. The collection can then become larger than `maxSize`:
+
+```js
+const users = new LimitedCollection({
+  maxSize: 10_000,
+  keepOverLimit: (user) => user.coins >= 1000, // never forget the rich
+});
+```
+
+## Good to know
+
+- The oldest entry is the one that was **added** first. A new value for the same key doesn't make the entry younger.
+- `filter()`, `clone()` and other methods that return a copy return an ordinary `Collection` without a limit.
+- After a restart the memory is empty. Coins of a real bot belong in a database, and a cooldown can stay in memory.
+
+## Run it
+
+```sh
+npm run cooldown
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/cooldown.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/cooldown.js).

@@ -29,6 +29,7 @@ const SECTIONS: Record<string, string> = {
   "formatters": "Formatters",
   "collection": "Collection",
   "guides": "Guide",
+  "cookbook": "Cookbook",
 };
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -90,7 +91,7 @@ const getBackground = () =>
   <image xlink:href="data:image/png;base64,${mark.toString("base64")}" x="80" y="64" width="72" height="72"/>
   <text x="170" y="112" font-family="${FONT}" font-size="36" font-weight="700" fill="#ffffff">Telegramsjs</text>
   <line x1="80" y1="${HEIGHT - 96}" x2="${WIDTH - 80}" y2="${HEIGHT - 96}" stroke="#ffffff" stroke-opacity="0.1"/>
-  <text x="80" y="${HEIGHT - 52}" font-family="${MONO}" font-size="26" fill="#7f93ad">telegramsjs.com</text>
+  <text x="80" y="${HEIGHT - 52}" font-family="${MONO}" font-size="26" fill="#7f93ad">${new URL(import.meta.env.SITE).host}</text>
   <text x="${WIDTH - 80}" y="${HEIGHT - 52}" text-anchor="end" font-family="${FONT}" font-size="26" fill="#7f93ad">Telegram Bot API for Node.js</text>
 </svg>`;
     return sharp(Buffer.from(svg)).removeAlpha().raw().toBuffer();

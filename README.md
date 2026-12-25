@@ -67,6 +67,7 @@ Typings are looked up in this order (first match wins):
 | `npm run docs:gen`       | Only generate the Markdown and `src/generated/sidebar.json`.                                                 |
 | `npm run docs:watch`     | Generate and regenerate on every change, without Astro.                                                      |
 | `npm run docs:coverage`  | JSDoc coverage and a list of undocumented members (`--min 80` → exit code 1 for CI).                         |
+| `npm run docs:baseline`  | Remember the current API in `api-baseline.json`; everything added later gets the "new" badge (`newIn`).      |
 | `npm run tsdocs -- init` | Create `tsdocs.config.mjs`.                                                                                  |
 | `npm run tsdocs -- help` | Help.                                                                                                        |
 | `tsdocs info`            | Which project, typings and output folders are used.                                                          |
@@ -245,6 +246,7 @@ cli/
   lib/model.mjs      slugs, URLs, anchors, cross-type link resolver
   lib/render.mjs     model → Starlight Markdown pages + sidebar
   lib/generate.mjs   writing files, removing stale ones, local packages, coverage
+  lib/baseline.mjs   API of the previous version, marks what is new since then
   lib/config.mjs     config loading, typings and package folder lookup
   lib/i18n.mjs       en / ru / uk labels
 src/components/      Head, SiteTitle, ThemeSelect, Footer, Sidebar(+SidebarNode) — Starlight overrides

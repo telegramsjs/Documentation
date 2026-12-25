@@ -12,6 +12,9 @@ const apiSidebar = generated("sidebar", { label: "API Reference", items: [{ labe
 const extraSidebar = generated("extra-sidebar", []);
 const packagesSidebar = generated("packages-sidebar");
 
+/** @type {{ text: string, variant: "success" }} */
+const NEW = { text: "new", variant: "success" };
+
 export default defineConfig({
   site: "https://telegramsjs.dev",
   // Render pages in parallel: ~1100 link-preview images (src/pages/og) are generated at build time.
@@ -62,6 +65,12 @@ export default defineConfig({
           items: [
             { label: "Introduction", slug: "guides/introduction", attrs: { "data-emoji": "🦜" } },
             { label: "Getting started", slug: "guides/getting-started", attrs: { "data-emoji": "🏁" } },
+            {
+              label: "Updating to 4.18",
+              slug: "guides/update-4-18",
+              badge: NEW,
+              attrs: { "data-emoji": "✨" },
+            },
             { label: "Docs CLI", slug: "guides/cli", attrs: { "data-emoji": "🧑‍💻" } },
             { label: "Changelog", slug: "changelog", attrs: { "data-emoji": "📜" } },
             { label: "Downloads", slug: "downloads", attrs: { "data-emoji": "📊" } },
@@ -76,6 +85,10 @@ export default defineConfig({
             { label: "Files", slug: "cookbook/files", attrs: { "data-emoji": "🗂️" } },
             { label: "Errors and limits", slug: "cookbook/errors", attrs: { "data-emoji": "🚨" } },
             { label: "Telegram Stars", slug: "cookbook/stars", attrs: { "data-emoji": "🌟" } },
+            { label: "Invite links", slug: "cookbook/invites", badge: NEW, attrs: { "data-emoji": "🔗" } },
+            { label: "Sticker sets", slug: "cookbook/stickers", badge: NEW, attrs: { "data-emoji": "🐱" } },
+            { label: "Channels and business", slug: "cookbook/channels", badge: NEW, attrs: { "data-emoji": "📢" } },
+            { label: "Cooldowns and memory", slug: "cookbook/cooldown", badge: NEW, attrs: { "data-emoji": "⏳" } },
             { label: "Webhook", slug: "cookbook/webhook", attrs: { "data-emoji": "📡" } },
           ],
         },

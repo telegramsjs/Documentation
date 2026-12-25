@@ -170,6 +170,17 @@ function printNode(node, sf) {
   return normalizeType(printer.printNode(ts.EmitHint.Unspecified, node, sf));
 }
 
+/** Names of the properties written right inside a type: `{ polling?: { limit?: number } }` → polling, limit. */
+function inlineFields(typeNode, sf) {
+  const names = [];
+  const visit = (node) => {
+    if (ts.isPropertySignature(node)) names.push(memberName(node, sf));
+    ts.forEachChild(node, visit);
+  };
+  if (typeNode) visit(typeNode);
+  return names;
+}
+
 function typeParamsText(node, sf) {
   if (!node.typeParameters?.length) return "";
   return "<" + node.typeParameters.map((p) => printNode(p, sf)).join(", ") + ">";
@@ -185,6 +196,7 @@ function parseSignature(node, sf) {
     return {
       name,
       type: p.type ? normalizeType(p.type.getText(sf)) : "any",
+      fields: inlineFields(p.type, sf),
       optional: !!p.questionToken || !!p.initializer,
       rest: !!p.dotDotDotToken,
       doc: paramDocs.get(name) ?? "",
@@ -238,6 +250,7 @@ function parseMembers(members, sf) {
         name,
         optional: !!node.questionToken,
         type: node.type ? normalizeType(node.type.getText(sf)) : "any",
+        fields: inlineFields(node.type, sf),
         text: printNode(node, sf),
         doc: readDoc(node),
         signatures: [],

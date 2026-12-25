@@ -1,24 +1,47 @@
 ---
 title: Telegram Stars
-description: Sell a digital product for Telegram Stars and refund a payment.
+description: Sell a digital product for Telegram Stars, confirm the payment and return it.
 ---
 
 import { Code } from "@astrojs/starlight/components";
 import code from "../../../../examples/stars.js?raw";
 
-`/buy` sends an invoice for 1 star. After the payment the bot gives out the product and returns the star, so the test is free. You don't need a payment provider for Stars.
+Stars are the currency of Telegram for digital goods. You don't need a payment provider or a contract. `/buy` sends an invoice for 1 star, and after the payment the bot returns the star, so the test is free.
 
 :::caution
 This is a real payment: there must be at least 1 star on your balance. The bot returns it right after the payment.
 :::
 
+A payment has three steps:
+
+| Step | Who acts                 | What the bot gets       | What the bot does                     |
+| ---- | ------------------------ | ----------------------- | ------------------------------------- |
+| 1    | The user sends `/buy`    | `message`               | Sends the invoice                     |
+| 2    | The user presses "Pay"   | `preCheckoutQuery`      | Confirms within 10 seconds or refuses |
+| 3    | Telegram takes the stars | `msg.successfulPayment` | Gives out the product                 |
+
 <Code code={code} lang="js" title="stars.js" />
 
-## Good to know
+## Step by step
 
-- `preCheckoutQuery` arrives only if `pre_checkout_query` is in `allowedUpdates`. It is not in the default list, see `bot.js` on the [setup page](/cookbook/).
-- If you don't answer it within 10 seconds, Telegram cancels the payment.
-- Save `telegramPaymentId`: without it you can't return the stars.
+**1. The invoice.** The arguments of `sendInvoice()` are the title, the description, your own id of the product, the currency and the price. `XTR` is the code of Stars, the price must be exactly one line.
+
+**2. The check.** `preCheckoutQuery` is the last moment to refuse, for example if the product is sold out. An old invoice stays in the chat, so the example compares the price too: the user can't pay the price of last year.
+
+```js
+const isAvailable = query.invoicePayload === PRODUCT && query.totalAmount === PRICE;
+```
+
+**3. The product.** Only `successfulPayment` means that the stars have arrived. Don't give out the product at step 2: the payment can still fail.
+
+**4. The refund.** `refundStarPayment()` returns the stars. It needs the id of the user and the payment, so save `telegramPaymentId` to a database.
+
+## Before a real shop
+
+- **Allow the update.** `pre_checkout_query` is not in the default `allowedUpdates`. The shared `bot.js` adds it. Without it the bot never hears about the payment, and Telegram cancels it after 10 seconds.
+- **Don't lose payments.** If the process crashes while it gives out a product, start polling with `atLeastOnce: true`: Telegram sends the unfinished update again.
+- **Don't give out twice.** The same update can then arrive two times. Before you give out a product, check in the database that this `telegramPaymentId` is new.
+- **Handle questions.** Telegram requires the bot to answer the command `/paysupport`.
 
 ## Run it
 

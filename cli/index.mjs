@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { loadConfig, resolveInput, CONFIG_FILES } from "./lib/config.mjs";
 import { generate, coverage } from "./lib/generate.mjs";
 import { resolveChangelog, fetchChangelog } from "./lib/changelog.mjs";
+import { createBaseline, stringifyBaseline } from "./lib/baseline.mjs";
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const USER_CWD = process.cwd();
@@ -41,6 +42,7 @@ ${c.bold("Commands")}
   build             generate --clean + astro build (production site in dist/)
   preview           astro preview of the built site
   coverage          Show JSDoc coverage and undocumented members
+  baseline [pkg]    Remember the current API: later versions get "new" badges for everything else
   info              Show which docs project / typings / output folders are used
   init              Create tsdocs.config.mjs
   help              Show this help
@@ -339,6 +341,15 @@ async function main() {
         process.exit(1);
       }
       return;
+    }
+    case "baseline": {
+      const config = await getConfig(values);
+      const [name] = passthrough;
+      const { newIn, input } = name ? { ...config.packages[name], ...(values.input && { input: config.input }) } : config;
+      if (!newIn) throw new Error(`Set \`newIn: { version, baseline }\`${name ? ` of ${name}` : ""} in tsdocs.config.mjs`);
+      const baseline = createBaseline(resolveInput({ ...config, input }));
+      fs.writeFileSync(path.resolve(config.cwd, newIn.baseline), stringifyBaseline(baseline));
+      return log(c.green(`✓ ${newIn.baseline}: API of ${baseline.version}`));
     }
     default:
       console.error(tag, c.red(`unknown command "${command}"`));

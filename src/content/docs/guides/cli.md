@@ -24,6 +24,7 @@ Run `npm link` once inside the docs project and `tsdocs` works from any folder â
 | `npm run docs:gen`            | Only generate the Markdown pages and `src/generated/sidebar.json`.                                 |
 | `npm run docs:watch`          | Generate and keep regenerating on every change, without Astro.                                     |
 | `npm run docs:coverage`       | Print JSDoc coverage and the undocumented members.                                                 |
+| `npm run docs:baseline`       | Remember the current API: what is added later gets the badge "new".                                |
 | `npm run tsdocs -- <command>` | Run any CLI command directly, e.g. `npm run tsdocs -- init`.                                       |
 
 Flags the CLI does not know are forwarded to Astro: `npm run dev -- --port 4322 --host`.

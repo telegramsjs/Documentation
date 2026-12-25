@@ -1,0 +1,73 @@
+---
+title: Invite links
+description: Create an invite link for a group, add places to it and close it with buttons.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/invites.js?raw";
+
+<p class="tsd-member-meta">
+  <span class="tsd-badge tsd-badge-new">new 4.18.0</span>
+</p>
+
+An administrator sends `/invite` in a group and gets a link for 5 people that works for one day. The buttons under the link add places or close it.
+
+Since 4.18 a [`ChatInviteLink`](/api/classes/chat-invite-link/) knows its chat, so `edit()` and `revoke()` are called on the link itself.
+
+```txt
+You: /invite
+Bot: https://t.me/+AbCdEf
+     Places: 5. The link works for one day.
+     [ +5 places ] [ Close the link ]
+```
+
+<Code code={code} lang="js" title="invites.js" />
+
+## Step by step
+
+**1. Check who asks.** Without the check any member could create links on behalf of the bot. `getChatMember()` tells what the user may do in this chat, and the owner of the group has all the permissions.
+
+```js
+if (!member.permissions.has("inviteUsers")) {
+```
+
+**2. Create the link.** `memberLimit` is how many people can join, `expireDate` is when the link stops working. Telegram counts time in seconds, and `Date.now()` returns milliseconds, so it is divided by 1000. The administrators see `name` in the list of links, people who join don't.
+
+**3. Remember the link.** The buttons are pressed later, so the link has to be stored somewhere. The key has the id of the chat and of the message: ids of messages repeat in different chats.
+
+**4. Add places.** `edit()` changes the link, and the address stays the same.
+
+```js
+await link.invite.edit({ memberLimit: link.limit, expireDate: link.invite.expiredUnixTime });
+```
+
+Pass all the options that must stay: Telegram resets the ones that are missing. Without `expireDate` the link would work forever.
+
+**5. Close the link.** After `revoke()` nobody can join by the link. People who have already joined stay in the group.
+
+## Let people in by hand
+
+With `createsJoinRequest` people send a request and the bot decides. It can't be used together with `memberLimit`.
+
+```js
+await msg.chat.createInvite({ name: "With approval", createsJoinRequest: true });
+
+client.on("chatJoinRequest", async (request) => {
+  if (request.author.username) await request.approveJoinRequest();
+  else await request.declineJoinRequest();
+});
+```
+
+## Common mistakes
+
+- **`not enough rights`.** Make the bot an administrator with the right to invite users.
+- **The link is forgotten after a restart.** The example keeps links in memory. In a real bot save `chatId` and `link` to a database and call `client.revokeChatInviteLink(chatId, link)`.
+- **`CHAT_ID_NOT_AVAILABLE`.** The link came from an event that has no chat, so it doesn't know which chat to change.
+
+## Run it
+
+```sh
+npm run invites
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/invites.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/invites.js).

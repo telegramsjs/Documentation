@@ -193,6 +193,16 @@ function typeBlock(type, ctx, resolver) {
   return single ? `<code class="tsd-t">${html}</code>` : `<pre class="tsd-type"><code>${html}</code></pre>`;
 }
 
+const newLabel = (version, L) => `<span class="tsd-badge tsd-badge-new">${escHtml(`${L.new} ${version}`)}</span>`;
+const newBadge = (item, L) => (item.newIn ? newLabel(item.newIn, L) : "");
+
+/** Badge with the new properties of an inline type: "new 4.18.0 atLeastOnce, timeout" */
+function newFields(item, L) {
+  if (!item.newFields) return "";
+  const { version, names } = item.newFields;
+  return `${newLabel(version, L)} ${names.map((name) => `<code>${escHtml(name)}</code>`).join(", ")}`;
+}
+
 function badges(m, L) {
   const b = [];
   if (m.static) b.push(["static", L.static]);
@@ -201,7 +211,9 @@ function badges(m, L) {
   if (m.readonly) b.push(["readonly", L.readonly]);
   if (m.optional) b.push(["optional", L.optional]);
   if (m.doc?.tags.some((t) => t.tag === "deprecated")) b.push(["deprecated", L.deprecated]);
-  return b.map(([cls, text]) => `<span class="tsd-badge tsd-badge-${cls}">${escHtml(text)}</span>`).join(" ");
+  return [newBadge(m, L), ...b.map(([cls, text]) => `<span class="tsd-badge tsd-badge-${cls}">${escHtml(text)}</span>`)]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /** `import("pkg").Name` → `Name` in code blocks: the name is linked to its own page below. */
@@ -243,7 +255,8 @@ function renderSignature(sig, ctx, resolver, L, { showDoc = true, showTypes = tr
       const name = (p.rest ? "..." : "") + p.name + (p.optional ? "?" : "");
       const doc = p.doc ? " — " + renderDocText(stripDash(p.doc), sctx, resolver).replace(/\n+/g, " ") : "";
       const type = showTypes ? `: ${typeBlockInline(p.type, sctx, resolver)}` : "";
-      rows.push(`- <code class="tsd-p">${escHtml(name)}</code>${type}${doc}`);
+      const badge = newBadge(p, L) || newFields(p, L);
+      rows.push(`- <code class="tsd-p">${escHtml(name)}</code>${type}${badge && ` ${badge}`}${doc}`);
       for (const n of p.nested) {
         rows.push(
           `  - <code class="tsd-p">${escHtml(n.name)}</code> — ${renderDocText(stripDash(n.doc), sctx, resolver).replace(/\n+/g, " ")}`,
@@ -281,6 +294,7 @@ function renderMember(entry, page, ctx, resolver, config, L) {
 
   if (m.kind === "property" || m.kind === "accessor" || m.kind === "index") {
     out.push(`**${L.type}:** ${typeBlock(m.type, ctx, resolver)}`);
+    if (m.newFields) out.push(newFields(m, L));
     if (m.doc?.summary) out.push(renderDocText(m.doc.summary, ctx, resolver));
     const tags = renderTags(m.doc, ctx, resolver, L);
     if (tags) out.push(tags);
@@ -368,6 +382,7 @@ function renderPage(page, index, config, L) {
 
   const kindBadges = [
     `<span class="tsd-kind tsd-kind-${decl.kind}">${escHtml(kindLabel)}</span>`,
+    newBadge(decl, L),
     decl.abstract ? `<span class="tsd-badge tsd-badge-abstract">${escHtml(L.abstract)}</span>` : "",
     !decl.exported && !decl.namespace ? `<span class="tsd-badge tsd-badge-internal">${escHtml(L.internal)}</span>` : "",
     decl.doc?.tags.some((t) => t.tag === "deprecated")
@@ -438,7 +453,7 @@ function renderPage(page, index, config, L) {
     const rows = [`| ${L.name} | ${L.value} | ${L.description} |`, "| --- | --- | --- |"];
     for (const m of decl.members) {
       rows.push(
-        `| <span id="${escAttr(page.anchors.get(m.name))}"></span>\`${m.name}\` | ${m.value ? "`" + m.value.replace(/\|/g, "\\|") + "`" : ""} | ${renderDocText(
+        `| <span id="${escAttr(page.anchors.get(m.name))}"></span>\`${m.name}\` ${newBadge(m, L)} | ${m.value ? "`" + m.value.replace(/\|/g, "\\|") + "`" : ""} | ${renderDocText(
           m.doc?.summary ?? "",
           ctx,
           resolver,
@@ -745,6 +760,7 @@ function renderIndexes(index, config, L, meta, packages = []) {
         f: p.group.folder,
         m: (p.decl.members ?? []).length,
         pkg: p.decl.package,
+        new: p.decl.newIn && `${L.new} ${p.decl.newIn}`,
         dep: isDeprecated(p) || undefined,
         int: isInternal(p) || undefined,
       };
@@ -795,8 +811,11 @@ function renderIndexes(index, config, L, meta, packages = []) {
     if (!s.single) files.push(...s.children.map((c) => page("packages", `${c.folder}/index.mdx`, folderIndex(c, s.pkg.label))));
   }
 
-  const badgeOf = (p) =>
-    isDeprecated(p) ? { text: "deprecated", variant: "caution" } : isInternal(p) ? { text: "internal", variant: "note" } : undefined;
+  const badgeOf = (p) => {
+    if (isDeprecated(p)) return { text: "deprecated", variant: "caution" };
+    if (p.decl.newIn) return { text: `${L.new} ${p.decl.newIn}`, variant: "success" };
+    if (isInternal(p)) return { text: "internal", variant: "note" };
+  };
   const linkItem = (p) => {
     const badge = badgeOf(p);
     return { label: p.decl.name, slug: p.slug, attrs: { "data-kind": p.decl.kind }, ...(badge && { badge }) };

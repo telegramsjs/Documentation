@@ -1,20 +1,69 @@
 ---
 title: Errors and limits
-description: Keep the bot running, handle Bot API errors and repeat requests after 429.
+description: Keep the bot running, understand Bot API errors and repeat requests after 429.
 ---
 
 import { Code } from "@astrojs/starlight/components";
 import code from "../../../../examples/errors.js?raw";
 
-`/crash` throws an error on purpose, and the bot keeps working. `/blocked` shows an answer of Telegram with an error. `/burst` sends five messages and waits if Telegram asks to slow down.
+Errors are normal for a bot: a user blocks it, the internet disappears, Telegram asks to slow down. The example shows three cases: a mistake in the code (`/crash`), a refusal of Telegram (`/blocked`) and too many messages (`/burst`).
 
 <Code code={code} lang="js" title="errors.js" />
 
+## Step by step
+
+### A mistake in the code: `/crash`
+
+An error in a listener goes to the `error` event of the client. The shared `bot.js` listens to it, so the bot doesn't stop:
+
+```js
+client.on("error", (error) => console.error("Error:", error));
+```
+
+The developer sees the error in the log, but the user sees only silence. That is why the command catches the error, answers the user and throws it again for the log.
+
+:::caution
+Without an `error` listener one mistake ends the whole process. Add the listener to every bot.
+:::
+
+### A refusal of Telegram: `/blocked`
+
+If Telegram doesn't accept a request, the method throws an [`HTTPResponseError`](/api/classes/http-response-error/). `code` and `description` tell why:
+
+| Code  | What it means                                                       | What to do                               |
+| ----- | ------------------------------------------------------------------- | ---------------------------------------- |
+| `400` | A mistake in the request: no such chat, an empty text, wrong markup | Read `description` and fix the request   |
+| `401` | The token is wrong or revoked                                       | Copy the token from @BotFather again     |
+| `403` | The user blocked the bot or removed it from the group               | Stop writing to this chat                |
+| `409` | Another copy of the bot already receives updates                    | Stop the other copy                      |
+| `429` | Too many requests                                                   | Wait for `retryAfter` seconds and repeat |
+
+Repeating a request after 400, 401 or 403 gives the same error.
+
+### Too many messages: `/burst`
+
+With the error 429 Telegram tells in `error.retryAfter` how many seconds to wait. The library remembers this time and holds the next requests to the same chat, but it doesn't repeat the failed one. `withRetry()` does that:
+
+```js
+await withRetry(() => msg.chat.send(`Message ${i} of 5`));
+```
+
+Pass a function, `() => …`, and not the request itself. Otherwise there would be nothing to call the second time.
+
+## Network errors
+
+The library can repeat requests that failed because of the network or an error of the Telegram server. Turn it on when you create the client:
+
+```js
+const client = new TelegramClient(token, { restOptions: { retries: 3 } });
+```
+
+It is off by default: if only the answer was lost on the way, the repeated message arrives twice.
+
 ## Good to know
 
-- [`HTTPResponseError`](/api/classes/http-response-error/) means that Telegram refused the request. `code` and `description` tell why.
-- With error 429 the field `parameters.retry_after` holds the number of seconds to wait.
-- Wait only when Telegram asks for it. Repeating a request after 400 or 403 gives the same error.
+- Telegram recommends no more than one message per second to one chat, 20 per minute to a group and about 30 per second in total.
+- Errors of the library itself, for example a missing file, are [`TelegramError`](/api/classes/telegram-error/). Compare its `code` with [`ErrorCodes`](/api/enums/error-codes/).
 
 ## Run it
 

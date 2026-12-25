@@ -31,6 +31,7 @@ const en = {
   seeAlso: "See also",
   deprecated: "Deprecated",
   internal: "internal",
+  new: "new",
   static: "static",
   readonly: "readonly",
   optional: "optional",

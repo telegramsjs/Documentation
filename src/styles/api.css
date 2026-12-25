@@ -51,6 +51,12 @@
   padding: 0 0.4rem;
 }
 
+.tsd-badge-new,
+.tsd-flag.new {
+  color: var(--tsd-green);
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
 .tsd-badge-static {
   color: var(--tsd-yellow);
   border-color: var(--tsd-yellow);

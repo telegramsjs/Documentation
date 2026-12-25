@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
-import { TelegramClient } from "telegramsjs";
+import { DefaultPollingParameters, TelegramClient } from "telegramsjs";
 
+// 1. Read the settings from the .env file
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 const { BOT_TOKEN, WEBHOOK_URL, WEBHOOK_SECRET, PORT = "3000" } = process.env;
@@ -10,34 +11,35 @@ if (!BOT_TOKEN) {
   process.exit(1);
 }
 
-export const client = new TelegramClient(BOT_TOKEN);
+// 2. Create the client: the bot itself
+const client = new TelegramClient(BOT_TOKEN);
+client.setMaxListeners(50); // every command has its own listener, and Node.js warns when there are more than 10
 
 client.on("ready", ({ user }) => console.log(`@${user.username} is running. Press Ctrl+C to stop.`));
 
-// Without this listener any polling error stops the process.
-client.on("error", ([, error]) => console.error("Client error:", error));
+// 3. All errors of the bot and of its listeners come here. Without this listener an error in a command stops the bot.
+client.on("error", (error) => console.error("Error:", error));
 
-// A safety net for errors in listeners, otherwise Node.js stops the process. errors.js shows how to handle them properly.
-process.on("unhandledRejection", (error) => console.error("Unhandled error:", error));
+// 4. Choose which updates to receive. Payments (stars.js) and business messages (channels.js) are not in the default list.
+const allowedUpdates = [...DefaultPollingParameters.allowedUpdates, "pre_checkout_query", "business_message"];
 
-// Payments are not in the default list, so list every update type the bot needs.
-/** @type {("message" | "callback_query" | "pre_checkout_query")[]} */
-const allowedUpdates = ["message", "callback_query", "pre_checkout_query"];
+// 5. Start the bot: by webhook if its address is in .env, otherwise by long polling
+const options = WEBHOOK_URL
+  ? { webhook: { url: WEBHOOK_URL, port: Number(PORT), secretToken: WEBHOOK_SECRET, allowedUpdates } }
+  : { polling: { allowedUpdates } };
 
-const login = WEBHOOK_URL
-  ? client.login({
-      webhook: {
-        url: WEBHOOK_URL,
-        secretToken: WEBHOOK_SECRET,
-        // The address of the local server. The proxy in front of it handles HTTPS.
-        host: "0.0.0.0",
-        port: Number(PORT),
-        allowedUpdates,
-      },
-    })
-  : client.login({ polling: { allowedUpdates } });
-
-login.catch((error) => {
-  console.error("Could not log in:", error.message);
+client.login(options).catch((error) => {
+  console.error("Could not start the bot:", error.message);
   process.exit(1);
 });
+
+// 6. On Ctrl+C or a stop of the server finish the running commands, but wait for them no longer than 5 seconds
+async function stop() {
+  await client.destroy({ timeout: 5000 });
+  process.exit(0);
+}
+
+process.once("SIGINT", stop);
+process.once("SIGTERM", stop);
+
+export { client };

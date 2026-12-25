@@ -12,6 +12,7 @@ interface Item {
   m: number;
   /** npm name when the page belongs to a companion package (shown under /packages/). */
   pkg?: string;
+  new?: string;
   dep?: boolean;
   int?: boolean;
 }

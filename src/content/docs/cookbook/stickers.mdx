@@ -1,0 +1,63 @@
+---
+title: Sticker sets
+description: Collect stickers into the user's own set, remove the last one and rename the set.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/stickers.js?raw";
+
+<p class="tsd-member-meta">
+  <span class="tsd-badge tsd-badge-new">new 4.18.0</span>
+</p>
+
+Send the bot any sticker, and it puts the sticker into your own set. `/undo` removes the last one, `/rename My cats` changes the title.
+
+Since 4.18 a [`StickerSet`](/api/classes/sticker-set/) and a [`Sticker`](/api/classes/sticker/) have methods for this: `add()`, `replace()`, `setTitle()`, `delete()` and others. The bot can change only the sets that it created.
+
+<Code code={code} lang="js" title="stickers.js" />
+
+## Step by step
+
+**1. Choose the name of the set.** It is a part of the address `t.me/addstickers/…`, so it must be unique. Telegram also requires the username of the bot at the end. The id of the user gives everyone a set of their own.
+
+```js
+const setNameOf = (user) => `user${user.id}_by_${client.user.username}`;
+```
+
+**2. Check if the set exists.** For an unknown name Telegram answers with the error 400. `findSet()` turns it into `null` and passes all other errors on, for example a lost connection.
+
+**3. Describe the sticker.** A new sticker needs a file, a format and a list of emoji. The file is already on the servers of Telegram, so `sticker.id` is enough and nothing is downloaded.
+
+**4. Add or create.** Telegram has no empty sets, so the first sticker is sent together with `createNewStickerSet()`, and the next ones with `set.add()`.
+
+**5. Remove and rename.** `set.stickers` has all the stickers in order, `at(-1)` takes the last one:
+
+```js
+const last = set.stickers.at(-1);
+await last?.delete();
+```
+
+## What else a set can do
+
+```js
+await sticker.setPosition(0); // move to the beginning
+await sticker.setEmojiList(["🐱", "😺"]); // emoji that suggest the sticker
+await sticker.setKeywords(["cat", "hello"]); // words for the search
+await set.replace(userId, sticker, { sticker: newFileId, format: "static", emoji_list: ["🐱"] });
+await set.delete(); // the whole set, it can't be returned
+```
+
+## Common mistakes
+
+- **`emoji_list`, not `emojiList`.** Nested objects with stickers are written as in the Bot API.
+- **`user not found`.** The owner of the set must have started the bot.
+- **A picture instead of a sticker.** Your own file must be a PNG or WEBP with one side of exactly 512 pixels: `{ source: { media: "./cat.webp" } }`.
+- **The set hasn't changed in the app.** Telegram apps keep sets in a cache, wait a few minutes.
+
+## Run it
+
+```sh
+npm run stickers
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/stickers.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/stickers.js).

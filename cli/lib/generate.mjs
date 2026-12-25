@@ -5,6 +5,7 @@ import { buildIndex } from "./model.mjs";
 import { renderPage, renderIndexes } from "./render.mjs";
 import { labelsFor } from "./i18n.mjs";
 import { resolveInput, resolvePackages } from "./config.mjs";
+import { markNew } from "./baseline.mjs";
 import { resolveChangelog, renderChangelog, placeholderChangelog } from "./changelog.mjs";
 import { readPackageJson, toJson, writeIfChanged } from "./files.mjs";
 
@@ -13,6 +14,7 @@ const MANIFEST = ".tsdocs-manifest.json";
 function analyze(config) {
   const inputDir = resolveInput(config);
   const project = parseProject(inputDir);
+  markNew(project.declarations, config);
   const packages = resolvePackages(config);
   for (const pkg of packages) addPackage(project, pkg);
   const L = labelsFor(config.lang);
@@ -23,10 +25,11 @@ function analyze(config) {
 /** Merge a dependency's declarations into the project under `<folder>/…`. */
 function addPackage(project, pkg) {
   const sub = parseProject(pkg.dir);
+  markNew(sub.declarations, pkg);
   const declarations = sub.declarations.filter((d) => d.name !== "_default");
   const prefix = (file) => `${pkg.folder}/${file}`;
   const noSource = path.basename(pkg.dir) === "dist";
-  const single = new Set(declarations.map((d) => d.file)).size === 1;
+  const single = pkg.flat || new Set(declarations.map((d) => d.file)).size === 1;
   for (const d of declarations) {
     Object.assign(d, { srcFile: d.srcFile ?? d.file, file: prefix(d.file), package: pkg.name });
     if (noSource) d.noSource = true;

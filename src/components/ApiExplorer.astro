@@ -52,6 +52,7 @@ const origin = (g: string) => (g === "Library" ? "lib" : "tg");
           <span>
             <b>
               {i.n}
+              {i.new && <em class="tsd-flag new">{i.new}</em>}
               {i.dep && <em class="tsd-flag dep">deprecated</em>}
               {i.int && <em class="tsd-flag">internal</em>}
             </b>

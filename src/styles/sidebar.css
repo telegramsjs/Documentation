@@ -261,6 +261,10 @@
   border: 1px dashed var(--sl-color-gray-4);
   color: var(--sl-color-gray-3);
 }
+.tsd-sb-nav em.success {
+  border-color: currentColor;
+  color: var(--tsd-green);
+}
 .tsd-sb-nav em.caution {
   border-color: #ff8a65;
   color: #ff8a65;

@@ -1,0 +1,70 @@
+---
+title: Channels and business
+description: React to new and edited channel posts and answer messages of a business account.
+---
+
+import { Code } from "@astrojs/starlight/components";
+import code from "../../../../examples/channels.js?raw";
+
+<p class="tsd-member-meta">
+  <span class="tsd-badge tsd-badge-new">new 4.18.0</span>
+</p>
+
+Before 4.18 channel posts and business messages came to the `message` event together with everything else. Now each kind has its own event, so the bot can't confuse a post with a command.
+
+| Event                   | When it fires                             | What is always there           |
+| ----------------------- | ----------------------------------------- | ------------------------------ |
+| `channelPost`           | A new post in a channel                   | `chat.title`; no `author`      |
+| `channelPostUpdate`     | A post was edited                         | `chat.title`, `editedAt`       |
+| `businessMessage`       | A message in a chat of a business account | `chat`, `author`, `businessId` |
+| `businessMessageUpdate` | Such a message was edited                 | the same and `editedAt`        |
+
+<Code code={code} lang="js" title="channels.js" />
+
+## Channels
+
+**Set it up.** Add the bot to the channel as an administrator, then publish a post. The bot puts 👍 on it.
+
+**There is no author.** A post is published on behalf of the channel, so use `post.chat` and don't read `post.author`.
+
+**Edited posts.** `editedAt` is a usual `Date` with the time of the edit. The post in the event already has the new text, the old one isn't sent.
+
+## Business messages
+
+A Telegram Business account can connect a bot that answers clients in private chats on behalf of the owner.
+
+:::caution
+The bot writes to real people. Try it with a test account: while the example is running, everyone who writes to the connected account gets the greeting.
+:::
+
+**1. Allow it.** In [@BotFather](https://t.me/BotFather) turn on the business mode of the bot. Then connect it in the settings of the business account and allow it to reply and to mark messages as read.
+
+**2. Ask for the updates.** `business_message` is not in the default list, so `bot.js` adds it to `allowedUpdates`:
+
+```js
+const allowedUpdates = [...DefaultPollingParameters.allowedUpdates, "pre_checkout_query", "business_message"];
+```
+
+**3. Tell the client from the owner.** The event also fires for messages that the owner writes. The id of a private chat is the id of the other person, so the comparison shows who the author is:
+
+```js
+const isFromClient = msg.author.id === msg.chat.id;
+```
+
+**4. Answer once.** `greeted` remembers the chats that already got the greeting, otherwise the bot would repeat it after every message.
+
+**5. Read and reply.** `read()` marks the message as read. `reply()` uses the business connection of the message, so the client sees an answer from the account and not from the bot.
+
+## Common mistakes
+
+- **`message` doesn't fire in the channel.** That is how it should be since 4.18, use `channelPost`.
+- **`NOT_BUSINESS_MESSAGE`.** `read()` works only for business messages.
+- **`REACTION_INVALID`.** The channel doesn't allow this reaction. Choose another one or allow it in the settings of the channel.
+
+## Run it
+
+```sh
+npm run channels
+```
+
+The [setup page](/cookbook/) explains how to get the examples. Full file: [`examples/channels.js`](https://github.com/telegramsjs/Documentation/blob/main/examples/channels.js).

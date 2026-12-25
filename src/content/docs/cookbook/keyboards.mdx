@@ -1,20 +1,75 @@
 ---
 title: Keyboards and buttons
-description: Inline buttons, a reply keyboard and handling button presses.
+description: Inline buttons, waiting for one press, a reply keyboard and handling button presses.
 ---
 
 import { Code } from "@astrojs/starlight/components";
 import code from "../../../../examples/keyboards.js?raw";
 
-[`InlineKeyboardBuilder`](/api/classes/inline-keyboard-builder/) puts buttons under a message, [`KeyboardBuilder`](/api/classes/keyboard-builder/) replaces the phone keyboard. `/menu` shows a counter that changes in place, `/keyboard` shows two answers.
+Telegram has two kinds of buttons:
+
+|                   | Inline buttons                                                   | Reply keyboard                                            |
+| ----------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| Where             | Under a message of the bot                                       | Instead of the phone keyboard                             |
+| What the bot gets | The `callbackQuery` event with the hidden data of the button     | An ordinary message with the text of the button           |
+| When to use       | Menus, counters, confirmations, links                            | Short answers, a request for a phone number or a location |
+| Builder           | [`InlineKeyboardBuilder`](/api/classes/inline-keyboard-builder/) | [`KeyboardBuilder`](/api/classes/keyboard-builder/)       |
+
+The example has three commands: `/menu` shows a counter, `/confirm` asks a question and waits for one press, `/keyboard` offers two ready answers.
 
 <Code code={code} lang="js" title="keyboards.js" />
 
-## Good to know
+## Step by step
 
-- The second argument of `.text()` is the data you get back in [`CallbackQuery`](/api/classes/callback-query/). Telegram allows up to 64 bytes, so store an id there, not the whole object.
-- A press on a reply keyboard arrives as an ordinary message with the text of the button.
-- Call `query.send()` for every press, even with an empty text. Until then the button shows a loading indicator.
+### A counter: `/menu`
+
+**1. Build the keyboard.** `.text()` takes what the user sees and the data the bot gets back. `.row()` starts a new line.
+
+```js
+.text("+1", `count:${value + 1}`, { style: MarkupStyles.Success })
+```
+
+The next value is written right into the button. The bot doesn't have to remember the counter, so old messages keep working even after a restart.
+
+**2. Catch the press.** All presses of all buttons arrive in one event. The prefix `count:` tells the counter from the other buttons.
+
+```js
+if (!query.data?.startsWith("count:")) return;
+```
+
+**3. Answer the press.** Until the bot calls `query.send()`, the button shows a loading indicator. The text appears as a short notification, an empty text shows nothing.
+
+```js
+await query.send(`Now it is ${value}`);
+```
+
+**4. Change the message.** `edit()` replaces the text and the keyboard in place, so the chat isn't filled with new messages.
+
+### One question: `/confirm`
+
+When you need a single answer, it is easier to wait for it than to handle all presses. [`awaitMessageComponent()`](/api/classes/message/) returns the first press that passes the `filter`:
+
+```js
+filter: (query) => query.author.id === msg.author.id, // only the author of the command may answer
+```
+
+In a group everyone sees the buttons, so without the filter anyone could answer. If nobody presses a button in 30 seconds, the method throws an error with the code `ComponentNotCollected`. The example shows the user that the time is up and passes all other errors on.
+
+### Ready answers: `/keyboard`
+
+A press on a reply keyboard sends the text of the button as a message from the user. That is why the texts are in the constants `LIKE` and `DISLIKE`: the button and the check always match. `remove_keyboard` returns the phone keyboard.
+
+## Which way to choose
+
+- A menu that must work at any time, also after a restart: `client.on("callbackQuery")`.
+- One question right now: `awaitMessageComponent()`.
+- Several presses during some time, for example a vote: [`createMessageComponentCollector()`](/api/classes/message/).
+
+## Common mistakes
+
+- **The data is too long.** Telegram allows up to 64 bytes. Store an id there, not a whole object.
+- **The button keeps loading.** The bot didn't call `query.send()`.
+- **`message is not modified`.** `edit()` got the same text and the same keyboard. Telegram treats that as an error.
 
 ## Run it
 

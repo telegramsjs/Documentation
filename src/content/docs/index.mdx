@@ -57,7 +57,7 @@ import Downloads from "../../components/Downloads.astro";
 
 Also published on [npm](https://www.npmjs.com/package/telegramsjs) and [JSR](https://jsr.io/@telegramts/telegramsjs).
 
-```ts title="bot.ts" {3,6-8}
+```ts title="bot.ts" {5-9,12-14}
 import { TelegramClient, InlineKeyboardBuilder } from "telegramsjs";
 
 const client = new TelegramClient(process.env.BOT_TOKEN!);
@@ -68,6 +68,12 @@ client.on("message", async (msg) => {
     await msg.reply("Welcome!", { replyMarkup: kb });
   }
 });
+
+client.on("callbackQuery", async (query) => {
+  if (query.data === "hello") await query.send(`Hello, ${query.author.firstName}!`);
+});
+
+client.on("error", (error) => console.error(error));
 
 client.login();
 ```

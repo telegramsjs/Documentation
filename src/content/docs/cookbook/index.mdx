@@ -1,18 +1,26 @@
 ---
 title: Cookbook
-description: Runnable telegramsjs examples and how to start them.
+description: Runnable telegramsjs examples, how to start them and how the shared client works.
 ---
 
-import { Code } from "@astrojs/starlight/components";
+import { Code, Steps } from "@astrojs/starlight/components";
 import code from "../../../../examples/bot.js?raw";
 
-These examples are real files from the [`examples`](https://github.com/telegramsjs/Documentation/tree/main/examples) folder. Every recipe page shows the same code that you run.
+These examples are real files from the [`examples`](https://github.com/telegramsjs/Documentation/tree/main/examples) folder. Every recipe page shows the same code that you run and then explains it step by step.
+
+:::note
+The examples need telegramsjs **4.18 or newer**. In older versions the `error` event and the sending of local files work differently, see the [changelog](/changelog/).
+:::
 
 ## Run everything
 
-You need Node.js 20.12 or newer and a bot token from [@BotFather](https://t.me/BotFather).
+You need [Node.js](https://nodejs.org) 20.12 or newer.
 
-1. Download the examples and install the library.
+<Steps>
+
+1. Get a token. Open [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot` and answer two questions. The token looks like `123456:ABC-DEF`.
+
+2. Download the examples and install the library.
 
    ```sh
    git clone https://github.com/telegramsjs/Documentation
@@ -20,31 +28,61 @@ You need Node.js 20.12 or newer and a bot token from [@BotFather](https://t.me/B
    npm install
    ```
 
-2. Copy `.env.example` to `.env` and paste the token after `BOT_TOKEN=`.
+3. Copy the file `.env.example`, name the copy `.env` and paste the token into it.
 
-3. Start one bot with all the examples and send it `/start`.
+   ```ini title=".env"
+   BOT_TOKEN=123456:ABC-DEF
+   ```
+
+4. Start one bot with all the examples.
 
    ```sh
    npm start
    ```
 
+   The terminal shows `@your_bot is running`. Open the bot in Telegram and send `/start`: it answers with the list of commands.
+
+</Steps>
+
 :::caution
-Keep the token secret and don't commit `.env`. One token works in one process at a time: stop the bot before you start another example.
+The token is the password of the bot: don't show it to anyone and don't commit `.env`.
 :::
 
 ## Recipes
 
-| Recipe                                       | Commands             | Run alone           |
-| -------------------------------------------- | -------------------- | ------------------- |
-| [Keyboards and buttons](/cookbook/keyboards/) | `/menu`, `/keyboard` | `npm run keyboards` |
-| [Dialogs](/cookbook/dialogs/)                | `/order`             | `npm run dialog`    |
-| [Files](/cookbook/files/)                    | `/photo`, `/report`  | `npm run files`     |
-| [Errors and limits](/cookbook/errors/)       | `/crash`, `/burst`, `/blocked` | `npm run errors` |
-| [Telegram Stars](/cookbook/stars/)           | `/buy`               | `npm run stars`     |
-| [Webhook](/cookbook/webhook/)                | any                  | any                 |
+| Recipe                                        | What you learn                                 | Commands                         | Run alone           |
+| --------------------------------------------- | ---------------------------------------------- | -------------------------------- | ------------------- |
+| [Keyboards and buttons](/cookbook/keyboards/) | Show buttons and react to presses              | `/menu`, `/confirm`, `/keyboard` | `npm run keyboards` |
+| [Dialogs](/cookbook/dialogs/)                 | Ask questions and wait for the answers         | `/order`                         | `npm run dialog`    |
+| [Files](/cookbook/files/)                     | Send files from the internet, memory and disk  | `/photo`, `/report`, `/source`   | `npm run files`     |
+| [Errors and limits](/cookbook/errors/)        | Keep the bot running when something goes wrong | `/crash`, `/blocked`, `/burst`   | `npm run errors`    |
+| [Telegram Stars](/cookbook/stars/)            | Take a payment and return it                   | `/buy`                           | `npm run stars`     |
+| [Invite links](/cookbook/invites/)            | Create, change and close invite links          | `/invite`                        | `npm run invites`   |
+| [Sticker sets](/cookbook/stickers/)           | Collect stickers into a set                    | a sticker, `/undo`, `/rename`    | `npm run stickers`  |
+| [Channels and business](/cookbook/channels/)  | React to posts, answer clients                 | a post in a channel              | `npm run channels`  |
+| [Cooldowns and memory](/cookbook/cooldown/)   | Limit a command and the memory                 | `/bonus`, `/top`                 | `npm run cooldown`  |
+| [Webhook](/cookbook/webhook/)                 | Receive updates on your own server             | any                              | any                 |
 
 ## The shared client
 
-Every example imports the client from `bot.js`. The file reads the token, logs errors and logs in.
+Every example imports the client from `bot.js`, so the token, the errors and the start are described once.
 
 <Code code={code} lang="js" title="bot.js" />
+
+### What happens here
+
+1. **Settings.** `process.loadEnvFile()` puts the lines of `.env` into `process.env`. Without a token there is nothing to start, so the program explains it and exits.
+2. **Client.** [`TelegramClient`](/api/classes/telegram-client/) is the bot. The `ready` event fires once, when Telegram has accepted the token.
+3. **Errors.** An error in any listener, including an `async` one, goes to the `error` event. If nobody listens to it, the error ends the process.
+4. **Updates.** Telegram sends only the types listed in `allowedUpdates`. The default list has messages, button presses and changes of members. Add everything else yourself, for example `message_reaction` for reactions.
+5. **Start.** [`login()`](/api/classes/telegram-client/) connects to Telegram. If the bot can't start, for example the token is wrong, it rejects, and `catch` prints the reason.
+6. **Stop.** `destroy()` stops receiving updates and waits for the running commands. It also tells Telegram which updates are handled, so they don't arrive again after a restart.
+
+## If something doesn't work
+
+| What you see                                                   | What to do                                                                                                                                |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `BOT_TOKEN is empty`                                           | The file must be called exactly `.env` and be in the `examples` folder.                                                                   |
+| `Could not start the bot: Unauthorized`                        | The token is wrong or was revoked. Copy it from @BotFather again.                                                                         |
+| `Conflict: terminated by other getUpdates request`             | The same token already works in another window or on a server. Stop that bot first.                                                       |
+| The bot is running, but in a group it doesn't see the messages | In groups a bot sees only commands and replies to it. Turn the privacy mode off in @BotFather with `/setprivacy`, then add the bot again. |
